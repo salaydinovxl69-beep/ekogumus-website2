@@ -946,17 +946,18 @@ export function MoleculeScene({ label }: { label: string }) {
   let bonds = ring.map((p, i) => bond(p, ring[(i + 1) % 6])).join("");
   bonds += [...out, ...extra].map((o) => bond(o.p, [o.x, o.y])).join("");
   const R: Record<string, number> = { C: 5.6, O: 4.8, H: 3.2 };
+  // Орбиты: шар движется по тому же эллипсу, что нарисован (поворот задаётся группой), и не выходит за кадр
   const orbits = [
-    { d: "M28 70a82 22 -18 1 0 164 0a82 22 -18 1 0 -164 0", c: "#3f73d8", l: "N", dur: "6s", g: ["#9fc0ff", "#3f73d8", "#1d3f8c"] },
-    { d: "M28 70a82 22 22 1 0 164 0a82 22 22 1 0 -164 0", c: "#e2892e", l: "P", dur: "7.6s", g: ["#ffd29a", "#e2892e", "#94500f"] },
-    { d: "M80 70a30 60 0 1 0 60 0a30 60 0 1 0 -60 0", c: "#8a55c8", l: "K", dur: "8.8s", g: ["#d2b4f5", "#8a55c8", "#4c2683"] },
-  ];
+    { rx: 80, ry: 22, rot: -18, c: "#3f73d8", l: "N", dur: "6s", g: ["#9fc0ff", "#3f73d8", "#1d3f8c"] },
+    { rx: 80, ry: 22, rot: 22, c: "#e2892e", l: "P", dur: "7.6s", g: ["#ffd29a", "#e2892e", "#94500f"] },
+    { rx: 30, ry: 50, rot: 0, c: "#8a55c8", l: "K", dur: "8.8s", g: ["#d2b4f5", "#8a55c8", "#4c2683"] },
+  ].map((o) => ({ ...o, d: `M${110 - o.rx} 70a${o.rx} ${o.ry} 0 1 0 ${2 * o.rx} 0a${o.rx} ${o.ry} 0 1 0 ${-2 * o.rx} 0`, tr: o.rot ? `rotate(${o.rot} 110 70)` : undefined }));
   const micro = [
     { x: 30, y: 22, t: "Fe", g: ["#f1a983", "#b5562a", "#5e2610"] },
     { x: 190, y: 22, t: "Zn", g: ["#e8f0f8", "#8fa3b8", "#46566a"] },
     { x: 18, y: 112, t: "Mn", g: ["#f2c3dc", "#b0688e", "#5f2a48"] },
     { x: 202, y: 116, t: "Cu", g: ["#ffc796", "#c87a3e", "#6e3a14"] },
-    { x: 110, y: 8, t: "B", g: ["#b6b6ad", "#5b5b55", "#25251f"] },
+    { x: 110, y: 15, t: "B", g: ["#b6b6ad", "#5b5b55", "#25251f"] },
     { x: 150, y: 128, t: "Mo", g: ["#e1e8eb", "#7f8a8f", "#3d474b"] },
   ];
   return (
@@ -978,10 +979,10 @@ export function MoleculeScene({ label }: { label: string }) {
         <Rg id={`${u}halo`} s={[[0, "#fff", 0.7], [1, "#fff", 0]]} cx={0.5} cy={0.5} r={0.5} />
       </defs>
       <circle cx={C[0]} cy={C[1]} r="64" fill={`url(#${u}bg)`} />
-      {orbits.map((o, i) => (
-        <g key={o.l} transform={i < 2 ? `rotate(${i ? 22 : -18} 110 70)` : undefined}>
-          <ellipse cx="110" cy="70" rx={i < 2 ? 82 : 30} ry={i < 2 ? 22 : 60} fill="none" stroke={o.c} strokeOpacity=".12" strokeWidth="4" />
-          <ellipse cx="110" cy="70" rx={i < 2 ? 82 : 30} ry={i < 2 ? 22 : 60} fill="none" stroke={o.c} strokeOpacity=".45" strokeWidth=".9" strokeDasharray="4 3" />
+      {orbits.map((o) => (
+        <g key={o.l} transform={o.tr}>
+          <ellipse cx="110" cy="70" rx={o.rx} ry={o.ry} fill="none" stroke={o.c} strokeOpacity=".12" strokeWidth="4" />
+          <ellipse cx="110" cy="70" rx={o.rx} ry={o.ry} fill="none" stroke={o.c} strokeOpacity=".45" strokeWidth=".9" strokeDasharray="4 3" />
         </g>
       ))}
       <g className="ms-core" style={{ transformOrigin: "110px 70px" }}>
@@ -1001,18 +1002,21 @@ export function MoleculeScene({ label }: { label: string }) {
         </g>
       ))}
       {orbits.map((o) => (
-        <g key={o.l}>
+        <g key={o.l} transform={o.tr}>
           <g>
             <animateMotion dur={o.dur} repeatCount="indefinite" rotate="auto" path={o.d} />
-            <path d="M-30 0Q-14 -4.6 0 -6V6Q-14 4.6 -30 0Z" fill={`url(#${u}t${o.l})`} />
+            <path d="M-24 0Q-11 -4.6 0 -6V6Q-11 4.6 -24 0Z" fill={`url(#${u}t${o.l})`} />
           </g>
           <g>
             <animateMotion dur={o.dur} repeatCount="indefinite" path={o.d} />
-            <circle r="13" fill={`url(#${u}halo)`} opacity=".5" />
-            <circle r="9" fill={`url(#${u}${o.l})`} />
-            <text y="3.6" textAnchor="middle" fontSize="10" fontWeight="900" fill="#fff">
-              {o.l}
-            </text>
+            {/* шар не поворачивается вместе с орбитой: блик и буква остаются ровными */}
+            <g transform={o.rot ? `rotate(${-o.rot})` : undefined}>
+              <circle r="13" fill={`url(#${u}halo)`} opacity=".5" />
+              <circle r="9" fill={`url(#${u}${o.l})`} />
+              <text y="3.6" textAnchor="middle" fontSize="10" fontWeight="900" fill="#fff">
+                {o.l}
+              </text>
+            </g>
           </g>
         </g>
       ))}
@@ -1263,6 +1267,7 @@ export function CanistersScene({ label, value, onSelect, unit }: { label: string
   ];
   return (
     <div className="qcans" role="radiogroup" aria-label={label}>
+      <div className="qcans__stage">
       <svg viewBox="0 0 280 122" aria-hidden="true" focusable="false">
         <defs>
           <Lg id={`${u}b`} s={[[0, "#4e534c"], [0.18, "#30342f"], [0.45, "#1a1c18"], [0.85, "#0f100e"], [1, "#2d302b"]]} x2={1} y2={0} />
@@ -1321,18 +1326,25 @@ export function CanistersScene({ label, value, onSelect, unit }: { label: string
           );
         })}
       </svg>
+      {/* Зоны нажатия лежат в том же блоке с пропорциями viewBox, поэтому совпадают с рисунком на любой ширине.
+          Границы — посередине между канистрами: промахнуться между ними нельзя. */}
       <div className="qcans__hit">
-        {items.map((it) => (
-          <button
-            key={it.l}
-            type="button"
-            role="radio"
-            aria-checked={it.l === value}
-            aria-label={`${it.l} ${unit}`}
-            style={{ left: `${((it.x - 7) / 280) * 100}%`, width: `${((it.w + 14) / 280) * 100}%` }}
-            onClick={() => onSelect(it.l)}
-          />
-        ))}
+        {items.map((it, i) => {
+          const a = i ? (items[i - 1].x + items[i - 1].w + it.x) / 2 : 0;
+          const b = i < items.length - 1 ? (it.x + it.w + items[i + 1].x) / 2 : 280;
+          return (
+            <button
+              key={it.l}
+              type="button"
+              role="radio"
+              aria-checked={it.l === value}
+              aria-label={`${it.l} ${unit}`}
+              style={{ left: `${f((a / 280) * 1000) / 10}%`, width: `${f(((b - a) / 280) * 1000) / 10}%` }}
+              onClick={() => onSelect(it.l)}
+            />
+          );
+        })}
+      </div>
       </div>
     </div>
   );
@@ -1479,10 +1491,12 @@ export function PlantScene({ label }: { label: string }) {
     const a = rnd() * Math.PI * 2;
     hairs += `M${f(x)} ${f(y)}l${f(Math.cos(a) * 2.6)} ${f(Math.sin(a) * 2.6)}`;
   }
-  const tunnel = "M-20 150C20 140 40 152 70 146S110 136 128 146";
+  const tunnel = "M8 150C24 143 44 152 70 146S110 136 128 146";
   const worm = (
     <g>
-      <animateMotion dur="9s" repeatCount="indefinite" rotate="auto" path={tunnel} keyPoints="0;1;0" keyTimes="0;.5;1" calcMode="linear" />
+      {/* голова идёт от 23% хода (хвост целиком в тоннеле) до конца; в начале и в конце червь уходит вглубь */}
+      <animateMotion dur="11s" repeatCount="indefinite" rotate="auto" path={tunnel} keyPoints=".23;1" keyTimes="0;1" calcMode="linear" />
+      <animate attributeName="opacity" dur="11s" repeatCount="indefinite" values="0;1;1;0" keyTimes="0;.1;.88;1" />
       <Earthworm g={`${u}worm`} L={24} W={4.6} A={1.5} dur="1.6s" />
     </g>
   );
@@ -1706,7 +1720,8 @@ export function WormScene({ label }: { label: string }) {
   const tunnels = ["M10 70C40 56 70 84 104 70S160 58 214 76", "M8 86C44 98 84 74 124 88S184 96 216 84", "M20 60C60 64 90 52 130 60S190 70 210 62"];
   const worm = (d: string, dur: string, begin: string, k: number) => (
     <g key={k}>
-      <animateMotion dur={dur} begin={begin} repeatCount="indefinite" rotate="auto" path={d} />
+      <animateMotion dur={dur} begin={begin} repeatCount="indefinite" rotate="auto" path={d} keyPoints={`${[0.13, 0.13, 0.15][k]};1`} keyTimes="0;1" calcMode="linear" />
+      <animate attributeName="opacity" dur={dur} begin={begin} repeatCount="indefinite" values="0;1;1;0" keyTimes="0;.1;.9;1" />
       <Earthworm g={`${u}worm`} L={22} W={4.3} A={1.4} dur={["1.5s", "1.7s", "1.9s"][k]} />
     </g>
   );
@@ -1722,6 +1737,9 @@ export function WormScene({ label }: { label: string }) {
         <pattern id={`${u}mesh`} width="3" height="3" patternUnits="userSpaceOnUse">
           <path d="M0 0L3 3M3 0L0 3" stroke="#4d5759" strokeWidth=".45" />
         </pattern>
+        <clipPath id={`${u}bedin`}>
+          <rect x="5" y="37" width="218" height="81" />
+        </clipPath>
         <clipPath id={`${u}drum`}>
           <rect x="238" y="40" width="64" height="26" rx="4" />
         </clipPath>
@@ -1758,7 +1776,7 @@ export function WormScene({ label }: { label: string }) {
       <path d="M4 92C70 88 150 95 224 90V122H4Z" fill="#1d1108" />
       <path className="wm-cast" d={cast} fill="#4a301a" />
       <path d={cocoons} fill="#e8c46a" />
-      {tunnels.map((d, i) => worm(d, ["10s", "12s", "14s"][i], ["0s", "-4s", "-9s"][i], i))}
+      <g clipPath={`url(#${u}bedin)`}>{tunnels.map((d, i) => worm(d, ["10s", "12s", "14s"][i], ["0s", "-4s", "-9s"][i], i))}</g>
       {/* доски */}
       <rect x="0" y="30" width="228" height="7" rx="1.6" fill={`url(#${u}wood)`} />
       <rect x="0" y="118" width="228" height="7" rx="1.6" fill={`url(#${u}wood)`} />

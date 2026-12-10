@@ -100,6 +100,10 @@ type AccGroup = { open: string | null; toggle: (k: string, el: HTMLElement | nul
 const AccCtx = createContext<AccGroup>({ open: null, toggle: () => {} });
 const DEFAULT_ACC = { nano: "lab", bio: "effects" } as const;
 
+/** BIOGUMUS временно скрыт: без переключателя продуктов страница показывает только
+ *  NANOECOVERM. Чтобы вернуть BIOGUMUS, поставить true. */
+const SHOW_BIO: boolean = false;
+
 const prefersReduced = () => typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 const easeInOut = (p: number) => -(Math.cos(Math.PI * p) - 1) / 2; // мягкий разгон и торможение
 
@@ -771,6 +775,7 @@ export function QrPage() {
           </div>
         </section>
 
+        {SHOW_BIO && (
         <div className="qswitch" ref={switchRef}>
           <div className="qr-wrap">
             <div className="qseg" role="tablist" aria-label={c.switcher.label}>
@@ -793,8 +798,9 @@ export function QrPage() {
             </div>
           </div>
         </div>
+        )}
 
-        <section className="qr-wrap" id="qpanel" role="tabpanel" aria-labelledby={`qt-${prod}`}>
+        <section className="qr-wrap" id="qpanel" {...(SHOW_BIO ? { role: "tabpanel", "aria-labelledby": `qt-${prod}` } : {})}>
           <div key={prod + lang} className="qpanel-anim">
             {prod === "nano" ? <NanoPanel c={c} /> : <BioPanel c={c} />}
           </div>

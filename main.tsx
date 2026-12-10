@@ -12,6 +12,7 @@ import './styles/earthy.css';
 import './styles/earthy-pages.css';
 import './styles/earthy-dark.css';
 import './styles/qr.css';
+import './styles/qr-art.css';
 
 // Self-hosted «Земля и Зерно» fonts (Spectral / Manrope / JetBrains Mono) —
 // без render-blocking CSS с fonts.googleapis.com и двух внешних соединений.

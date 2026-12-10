@@ -8,6 +8,21 @@ import { Icon } from "../components/eko/Icon";
 import { Slot } from "../components/eko/primitives";
 import { BrandLogo } from "../components/eko/BrandLogo";
 import { Counter } from "../components/eko/Reveal";
+import { QIcon } from "../components/qr/QrIcons";
+import {
+  BagScene,
+  CanistersScene,
+  CertScene,
+  FieldScene,
+  FlaskScene,
+  HeroScene,
+  MixTankScene,
+  MoleculeScene,
+  NanoScene,
+  PlantScene,
+  ProcessScene,
+  WormScene,
+} from "../components/qr/QrArt";
 import { optimizedSources } from "../utils/img";
 import { QR_CONTENT, type QrContent, type QrLang } from "../utils/qr/content";
 import {
@@ -15,7 +30,6 @@ import {
   BIO_NUTRIENTS,
   BIO_PACKS,
   CERT_NUMBERS,
-  NANO_CANISTERS,
   NANO_DOSE_PER_HA,
   NANO_LAB,
   NANO_PRICE,
@@ -37,6 +51,8 @@ import {
 } from "../utils/contacts";
 
 const LANG_KEY = "ekogumus-qr-lang";
+/* Иконки карточек «Какие проблемы решает»: расходы, отдача, почва, стресс */
+const PROBLEM_ICONS = ["coins", "drop", "alert", "sun"];
 const PHONE2_RAW = "+998906344575";
 
 /* Числа без toLocaleString: одинаково при пререндере и в браузере */
@@ -74,11 +90,11 @@ function Acc({ title, icon, defaultOpen = false, children }: { title: string; ic
   }, [open]);
 
   return (
-    <div className={`qa ${open ? "qa--open" : ""}`}>
+    <div className={`qa ${open ? "qa--open" : ""} ${open && play ? "qa--play" : ""}`}>
       <h3 className="qa__h">
         <button type="button" className="qa__btn" aria-expanded={open} aria-controls={id + "p"} id={id + "b"} onClick={() => setOpen(!open)}>
           <span className="qa__ic">
-            <Icon name={icon} size={18} />
+            <QIcon name={icon} size={26} />
           </span>
           <span className="qa__t">{title}</span>
           <span className="qa__chev" aria-hidden="true">
@@ -182,37 +198,16 @@ function RangeChart({ rows, labels, max, ticks, title }: { rows: RangeRow[]; lab
 
 /** Анимация: частица → 100 нм → клетка растения. */
 function NanoAnim({ c }: { c: QrContent }) {
-  const dots = Array.from({ length: 9 }, (_, i) => i);
   return (
-    <figure className="qn" aria-label={c.nano.animText}>
-      <svg viewBox="0 0 320 110" className="qn__svg" aria-hidden="true">
-        <defs>
-          <radialGradient id="qnP" cx="35%" cy="35%" r="70%">
-            <stop offset="0%" stopColor="#8a6a4a" />
-            <stop offset="100%" stopColor="#3b2a1c" />
-          </radialGradient>
-        </defs>
-        <g className="qn__big">
-          <circle cx="44" cy="55" r="30" fill="url(#qnP)" />
-          {[[34, 45], [52, 44], [44, 60], [30, 62], [56, 63]].map(([x, y], i) => (
-            <circle key={i} cx={x} cy={y} r="4" fill="#c9a77d" opacity=".55" />
-          ))}
-        </g>
-        <path d="M86 55h30" className="qn__arrow" />
-        <path d="M110 49l7 6-7 6" className="qn__arrow" />
-        <rect x="218" y="16" width="92" height="78" rx="26" className="qn__cell" />
-        <ellipse cx="270" cy="58" rx="16" ry="13" className="qn__nuc" />
-        {dots.map((i) => (
-          <circle key={i} className="qn__dot" cx={140 + (i % 3) * 12} cy={40 + Math.floor(i / 3) * 14} r="3.2" style={{ animationDelay: `${i * 0.28}s` }} />
-        ))}
-      </svg>
+    <div className="qn">
+      <NanoScene label={`${c.nano.anim.join(" → ")}. ${c.nano.animText}`} />
       <div className="qn__cap" aria-hidden="true">
         <span>{c.nano.anim[0]}</span>
         <span>{c.nano.anim[1]}</span>
         <span>{c.nano.anim[2]}</span>
       </div>
-      <figcaption className="qn__text">{c.nano.animText}</figcaption>
-    </figure>
+      <p className="qn__text">{c.nano.animText}</p>
+    </div>
   );
 }
 
@@ -239,6 +234,7 @@ function UsagePicker({ c }: { c: QrContent }) {
   return (
     <div>
       <Chips label={c.ui.chooseCulture} items={NANO_USAGE.map((x) => x.id)} value={id} onChange={setId} render={(v) => c.nano.usage.labels[v]} />
+      <MixTankScene label={c.ui.art.mix} tint={(conc[0] + conc[1]) / 2 / max} />
       <div className="qdose" aria-live="polite">
         <div className="qdose__n">
           <strong>{prepText}</strong>
@@ -279,6 +275,7 @@ function NanoCalc({ c }: { c: QrContent }) {
   const cans = Math.ceil(l1 / 20);
   return (
     <div className="qcalc">
+      <FieldScene label={c.ui.art.field} />
       <label className="qcalc__row">
         <span className="qcalc__l">
           {c.ui.calcArea}: <strong>{fmtInt(ha)} {c.ui.calcHa}</strong>
@@ -329,7 +326,7 @@ function CanisterPicker({ c }: { c: QrContent }) {
   const [l, setL] = useState(20);
   return (
     <div>
-      <Chips label={c.ui.chooseCanister} items={NANO_CANISTERS} value={l} onChange={setL} render={(v) => `${v} ${c.ui.liters}`} />
+      <CanistersScene label={c.ui.chooseCanister} value={l} onSelect={setL} unit={c.ui.liters} />
       <div className="qcalc__out qcalc__out--2" aria-live="polite">
         <div className="qstat">
           <span className="qstat__l">{c.ui.cash}</span>
@@ -377,6 +374,7 @@ function BioPrices({ c }: { c: QrContent }) {
           );
         }}
       />
+      <BagScene label={`${c.ui.art.bag}: ${fmtNum(kg)} кг`} kg={kg} />
       <div className="qprice" aria-live="polite">
         <strong>
           {fmtNum(sel.kg)} кг — {fmtInt(sel.price)} {c.ui.sum}
@@ -433,7 +431,7 @@ function Steps({ items }: { items: { t: string; d: string }[] }) {
   return (
     <ol className="qsteps">
       {items.map((s, i) => (
-        <li key={s.t}>
+        <li key={s.t} style={{ ["--i" as string]: i }}>
           <span className="qsteps__n">{i + 1}</span>
           <span>
             <strong>{s.t}</strong> {s.d}
@@ -447,9 +445,9 @@ function Steps({ items }: { items: { t: string; d: string }[] }) {
 function Checks({ items, icon = "check" }: { items: string[]; icon?: string }) {
   return (
     <ul className="qr-list">
-      {items.map((e) => (
-        <li key={e}>
-          <Icon name={icon} size={17} />
+      {items.map((e, i) => (
+        <li key={e} style={{ ["--i" as string]: i }}>
+          <QIcon name={icon} size={20} />
           <span>{e}</span>
         </li>
       ))}
@@ -494,39 +492,47 @@ function NanoPanel({ c }: { c: QrContent }) {
       <Kpis items={n.kpis} />
       <NanoAnim c={c} />
 
-      <Acc title={n.lab.title} icon="award" defaultOpen>
+      <Acc title={n.lab.title} icon="flask" defaultOpen>
+        <div className="qart-row">
+          <FlaskScene label={c.ui.art.lab} />
+          <p className="qr-muted">{n.lab.note}</p>
+        </div>
         <LabMeters c={c} />
-        <p className="qr-muted">{n.lab.note}</p>
       </Acc>
       <Acc title={n.usage.title} icon="drop">
         <UsagePicker c={c} />
       </Acc>
-      <Acc title={n.economy.title} icon="trend">
+      <Acc title={n.economy.title} icon="calc">
         <NanoCalc c={c} />
         <h4 className="qr-h4">{n.economy.effectsTitle}</h4>
         <Checks items={n.economy.effects} icon="trend" />
       </Acc>
-      <Acc title={n.problems.title} icon="target">
+      <Acc title={n.problems.title} icon="alert">
         <div className="qcards">
-          {n.problems.items.map((p) => (
-            <div className="qcard" key={p.t}>
+          {n.problems.items.map((p, i) => (
+            <div className="qcard" key={p.t} style={{ ["--i" as string]: i }}>
+              <span className="qcard__ic" aria-hidden="true">
+                <QIcon name={PROBLEM_ICONS[i] ?? "leaf"} size={28} className={i === 1 ? "qi--drip" : ""} />
+              </span>
               <strong>{p.t}</strong>
               <p>{p.d}</p>
             </div>
           ))}
         </div>
       </Acc>
-      <Acc title={n.components.title} icon="spark">
+      <Acc title={n.components.title} icon="molecule">
+        <MoleculeScene label={c.ui.art.mol} />
         <Steps items={n.components.items} />
         <p className="qr-muted">{n.components.custom}</p>
       </Acc>
-      <Acc title={n.production.title} icon="soil">
+      <Acc title={n.production.title} icon="factory">
+        <ProcessScene label={c.ui.art.proc} />
         <Steps items={n.production.steps} />
         <p className="qr-muted">{n.production.final}</p>
         <h4 className="qr-h4">{n.production.recipeTitle}</h4>
         <KvTable rows={n.production.recipe} />
       </Acc>
-      <Acc title={n.pack.title} icon="cart">
+      <Acc title={n.pack.title} icon="canister">
         <CanisterPicker c={c} />
       </Acc>
     </div>
@@ -549,14 +555,15 @@ function BioPanel({ c }: { c: QrContent }) {
       <Kpis items={b.kpis} />
 
       <Acc title={b.effects.title} icon="sprout" defaultOpen>
+        <PlantScene label={c.ui.art.plant} />
         <Checks items={b.effects.items} icon="sprout" />
       </Acc>
-      <Acc title={b.comp.title} icon="award">
+      <Acc title={b.comp.title} icon="tubes">
         <RangeChart rows={BIO_BASE} labels={b.comp.labels} max={100} ticks={[0, 25, 50, 75, 100]} title={b.comp.baseTitle} />
         <RangeChart rows={BIO_NUTRIENTS} labels={b.comp.labels} max={6} ticks={[0, 2, 4, 6]} title={b.comp.nutrientsTitle} />
         <KvTable rows={b.comp.other} />
       </Acc>
-      <Acc title={b.pack.title} icon="cart">
+      <Acc title={b.pack.title} icon="bag">
         <BioPrices c={c} />
       </Acc>
       <Acc title={b.about.title} icon="leaf">
@@ -565,7 +572,8 @@ function BioPanel({ c }: { c: QrContent }) {
         <Checks items={b.about.advantages} />
         <p className="qr-muted">{b.about.usage}</p>
       </Acc>
-      <Acc title={b.production.title} icon="soil">
+      <Acc title={b.production.title} icon="worm">
+        <WormScene label={c.ui.art.worm} />
         <Steps items={b.production.steps.map((s) => ({ t: s, d: "" }))} />
       </Acc>
     </div>
@@ -636,6 +644,7 @@ export function QrPage() {
       <main>
         <section className="qr-hero">
           <div className="qr-wrap">
+            <HeroScene label={c.ui.art.hero} />
             <p className="qr-eyebrow">{c.hero.eyebrow}</p>
             <h1 className="qr-h1">{c.hero.title}</h1>
             <p className="qr-lead">{c.hero.lead}</p>
@@ -683,6 +692,7 @@ export function QrPage() {
 
         <section className="qr-wrap qr-common">
           <Acc title={c.quality.title} icon="shield">
+            <CertScene label={c.ui.art.cert} />
             <Checks items={c.quality.items} icon="award" />
             <h4 className="qr-h4">{c.quality.certs}</h4>
             <div className="qcerts">
@@ -693,14 +703,14 @@ export function QrPage() {
               ))}
             </div>
           </Acc>
-          <Acc title={c.company.title} icon="leaf">
+          <Acc title={c.company.title} icon="barn">
             <p>{c.company.intro}</p>
             <blockquote className="qquote">
               «{c.company.quote}»<cite>— {c.company.founder}</cite>
             </blockquote>
             <ol className="qtime">
-              {c.company.timeline.map((s) => (
-                <li key={s.y}>
+              {c.company.timeline.map((s, i) => (
+                <li key={s.y} style={{ ["--i" as string]: i }}>
                   <b>{s.y}</b>
                   <strong>{s.t}</strong>
                   <span>{s.d}</span>
@@ -708,16 +718,16 @@ export function QrPage() {
               ))}
             </ol>
             <div className="qcards qcards--4">
-              {c.company.values.map((v) => (
-                <div className="qcard" key={v.t}>
+              {c.company.values.map((v, i) => (
+                <div className="qcard" key={v.t} style={{ ["--i" as string]: i }}>
                   <strong>{v.t}</strong>
                   <p>{v.d}</p>
                 </div>
               ))}
             </div>
             <div className="qcards qcards--3">
-              {c.company.team.map((v) => (
-                <div className="qcard" key={v.t}>
+              {c.company.team.map((v, i) => (
+                <div className="qcard" key={v.t} style={{ ["--i" as string]: i + 4 }}>
                   <strong>{v.t}</strong>
                   <p>{v.d}</p>
                 </div>
@@ -731,17 +741,17 @@ export function QrPage() {
             <Checks items={c.company.plans} icon="arrow" />
             <div className="qvideo">
               <a className="btn btn--ghost btn--sm" href={`https://www.youtube.com/watch?v=${VIDEO_IDS[0]}`} target="_blank" rel="noopener noreferrer">
-                <Icon name="play" size={16} /> {c.ui.video}
+                <QIcon name="play" size={20} /> {c.ui.video}
               </a>
               <a className="btn btn--ghost btn--sm" href={YOUTUBE_URL} target="_blank" rel="noopener noreferrer">
                 <Icon name="youtube" size={16} /> {c.ui.channel}
               </a>
             </div>
           </Acc>
-          <Acc title={c.coop.title} icon="handshake">
+          <Acc title={c.coop.title} icon="contract">
             <div className="qcards qcards--3">
-              {c.coop.formats.map((f) => (
-                <div className="qcard" key={f.t}>
+              {c.coop.formats.map((f, i) => (
+                <div className="qcard" key={f.t} style={{ ["--i" as string]: i }}>
                   <strong>{f.t}</strong>
                   <ul>
                     {f.items.map((i) => (
@@ -761,42 +771,42 @@ export function QrPage() {
             <h2 className="qr-h2">{c.contacts.title}</h2>
             <div className="qr-contacts">
               <a href={`tel:${PHONE_RAW}`}>
-                <Icon name="phone" size={20} />
+                <QIcon name="phone" size={24} />
                 <span>
                   <small>{c.contacts.phone}</small>
                   {PHONE}
                 </span>
               </a>
               <a href={`tel:${PHONE2_RAW}`}>
-                <Icon name="phone" size={20} />
+                <QIcon name="phone" size={24} />
                 <span>
                   <small>{c.contacts.phone}</small>
                   {PHONE2}
                 </span>
               </a>
               <a href={TELEGRAM_URL} target="_blank" rel="noopener noreferrer">
-                <Icon name="telegram" size={20} />
+                <QIcon name="telegram" size={24} />
                 <span>
                   <small>{c.contacts.telegram}</small>
                   {TELEGRAM}
                 </span>
               </a>
               <a href={`mailto:${EMAIL}`}>
-                <Icon name="mail" size={20} />
+                <QIcon name="mail" size={24} />
                 <span>
                   <small>{c.contacts.email}</small>
                   {EMAIL}
                 </span>
               </a>
               <a href={YANDEX_MAP_ROUTE_URL} target="_blank" rel="noopener noreferrer">
-                <Icon name="pin" size={20} />
+                <QIcon name="pin" size={24} />
                 <span>
                   <small>{c.contacts.address}</small>
                   {c.contacts.addressValue} · {c.contacts.route}
                 </span>
               </a>
               <div className="qr-hours">
-                <Icon name="clock" size={20} />
+                <QIcon name="clock" size={24} />
                 <span>
                   <small>{c.contacts.hoursTitle}</small>
                   {c.contacts.hours.map((h) => (
@@ -808,7 +818,7 @@ export function QrPage() {
               </div>
             </div>
             <Link className="btn btn--light qr-site" to={lang === "uz" ? "/uz" : "/"}>
-              {c.ui.site} <Icon name="arrow" size={17} />
+              {c.ui.site} <QIcon name="arrow" size={20} />
             </Link>
             <p className="qr-foot">
               © {new Date().getFullYear()} {c.footer}
@@ -819,10 +829,10 @@ export function QrPage() {
 
       <nav className="qbar" aria-label={c.contacts.title}>
         <a className="btn btn--primary" href={`tel:${PHONE_RAW}`}>
-          <Icon name="phone" size={18} /> {c.ui.call}
+          <QIcon name="phone" size={21} /> {c.ui.call}
         </a>
         <a className="btn btn--clay" href={TELEGRAM_URL} target="_blank" rel="noopener noreferrer">
-          <Icon name="telegram" size={18} /> {c.ui.telegram}
+          <QIcon name="telegram" size={21} /> {c.ui.telegram}
         </a>
       </nav>
     </div>

@@ -1,4 +1,4 @@
-import { Routes, Route, Navigate } from "react-router-dom";
+import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { LanguageProvider } from "./contexts/LanguageContext";
 import { PurchaseProvider } from "./contexts/PurchaseContext";
 import { ErrorBoundary } from "./components/ErrorBoundary";
@@ -10,6 +10,7 @@ import { PageSkeleton } from "./components/PageSkeleton";
 import { Toaster } from "./components/ui/sonner";
 import { lazy, Suspense } from "react";
 import type { Language } from "./utils/i18n";
+import { QR_PATH } from "./utils/qr/content";
 import type { TranslationKeys } from "./utils/translations";
 // Главная — статически: убирает лишний RTT из цепочки до LCP на самом частом входе.
 import { HomePage } from "./pages/HomePage";
@@ -19,6 +20,8 @@ const AboutPage = lazy(() => import("./pages/AboutPage").then(m => ({ default: m
 const ProductPage = lazy(() => import("./pages/ProductPage").then(m => ({ default: m.ProductPage })));
 const CooperationPage = lazy(() => import("./pages/CooperationPage").then(m => ({ default: m.CooperationPage })));
 const ContactsPage = lazy(() => import("./pages/ContactsPage").then(m => ({ default: m.ContactsPage })));
+// Скрытая страница для QR-кода с визитки — отдельно от меню, шапки и футера
+const QrPage = lazy(() => import("./pages/QrPage").then(m => ({ default: m.QrPage })));
 const NewsPage = lazy(() => import("./pages/NewsPage").then(m => ({ default: m.NewsPage })));
 
 /* Языковые префиксы адресов: "" — русский, /uz, /en */
@@ -32,6 +35,17 @@ interface AppProps {
 /* Router задаётся снаружи: BrowserRouter в браузере (main.tsx),
    StaticRouter при пререндере (entry-server.tsx). */
 export default function App({ initialDicts }: AppProps) {
+  const { pathname } = useLocation();
+  if (pathname === QR_PATH || pathname === QR_PATH + "/") {
+    return (
+      <ErrorBoundary>
+        <Suspense fallback={null}>
+          <QrPage />
+        </Suspense>
+      </ErrorBoundary>
+    );
+  }
+
   return (
     <ErrorBoundary>
       <LanguageProvider initialDicts={initialDicts}>

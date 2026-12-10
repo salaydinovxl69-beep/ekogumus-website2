@@ -2,7 +2,7 @@
    NANOECOVERM и BIOGUMUS — компактно: переключатель продукта, раскрывающиеся
    блоки, графики и калькулятор. Не входит в меню и sitemap, noindex.
    Свой переключатель языка: русский и узбекский (кириллица). */
-import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { Icon } from "../components/eko/Icon";
 import { Slot } from "../components/eko/primitives";
@@ -66,6 +66,26 @@ function fmtMoney(n: number, ui: QrContent["ui"]) {
   return fmtInt(n);
 }
 
+/* Фирменные знаки для кнопок Telegram и YouTube */
+const TG_PLANE =
+  "M54.3 118.8c35-15.2 58.3-25.3 70-30.2 33.3-13.9 40.3-16.3 44.8-16.4 1 0 3.2.2 4.7 1.4 1.2 1 1.5 2.3 1.7 3.3s.4 3.1.2 4.7c-1.8 19-9.6 65.1-13.6 86.3-1.7 9-5 12-8.2 12.3-7 .6-12.3-4.6-19-9-10.6-6.9-16.5-11.2-26.8-18-11.9-7.8-4.2-12.1 2.6-19.1 1.8-1.8 32.5-29.8 33.1-32.3.1-.3.1-1.5-.6-2.1-.7-.6-1.7-.4-2.5-.2-1.1.2-17.9 11.4-50.6 33.5-4.8 3.3-9.1 4.9-13 4.8-4.3-.1-12.5-2.4-18.7-4.4-7.5-2.4-13.5-3.7-13-7.9.3-2.2 3.3-4.4 8.9-6.7z";
+function TgLogo({ size = 22 }: { size?: number }) {
+  return (
+    <svg className="brandlogo" width={size} height={size} viewBox="0 0 240 240" aria-hidden="true" focusable="false">
+      <circle cx="120" cy="120" r="120" fill="#fff" />
+      <path d={TG_PLANE} fill="#229ED9" />
+    </svg>
+  );
+}
+function YtLogo({ size = 22 }: { size?: number }) {
+  return (
+    <svg className="brandlogo" width={size} height={size} viewBox="0 0 28 20" aria-hidden="true" focusable="false">
+      <path d="M27.4 3.1A3.5 3.5 0 0 0 24.9.6C22.7 0 14 0 14 0S5.3 0 3.1.6A3.5 3.5 0 0 0 .6 3.1C0 5.3 0 10 0 10s0 4.7.6 6.9a3.5 3.5 0 0 0 2.5 2.5C5.3 20 14 20 14 20s8.7 0 10.9-.6a3.5 3.5 0 0 0 2.5-2.5c.6-2.2.6-6.9.6-6.9s0-4.7-.6-6.9z" fill="#fff" />
+      <path d="M11.2 14.3 18.4 10l-7.2-4.3z" fill="#E62117" />
+    </svg>
+  );
+}
+
 /* Страница уже «ожила» — дальше анимируем то, что открывается/переключается */
 let hydrated = false;
 
@@ -73,67 +93,91 @@ let hydrated = false;
 const PlayCtx = createContext(true);
 const usePlay = () => useContext(PlayCtx);
 
-/* Открытым может быть только один блок на странице. snap — блок, который закрывается
-   из-за открытия другого: он схлопывается сразу, без анимации, чтобы нажатый заголовок не уезжал. */
-type AccGroup = { open: string | null; snap: string | null; toggle: (k: string, el: HTMLElement | null) => void };
-const AccCtx = createContext<AccGroup>({ open: null, snap: null, toggle: () => {} });
+/* Открытым может быть только один блок на странице. При открытии другого прежний плавно
+   схлопывается, новый раскрывается, а страница одним плавным движением приводит новый блок
+   в середину экрана. */
+type AccGroup = { open: string | null; toggle: (k: string, el: HTMLElement | null) => void };
+const AccCtx = createContext<AccGroup>({ open: null, toggle: () => {} });
 const DEFAULT_ACC = { nano: "lab", bio: "effects" } as const;
 
 const prefersReduced = () => typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+const easeInOut = (p: number) => -(Math.cos(Math.PI * p) - 1) / 2; // мягкий разгон и торможение
 
-/** Прокрутить блок в середину видимой области (между шапкой с переключателем и нижней панелью).
- *  Если блок выше этой области — поставить его верх сразу под шапку. */
-function centerSection(el: HTMLElement) {
+/** Где на экране должен стоять верх блока: по центру видимой области (между шапкой с
+ *  переключателем и нижней панелью), а если блок выше неё — сразу под шапкой.
+ *  Считается по высоте, которую блок будет иметь после раскрытия, поэтому цель не «плывёт». */
+function centerOffset(el: HTMLElement) {
   const h = (sel: string) => document.querySelector(sel)?.getBoundingClientRect().height ?? 0;
   const top = h(".qr-top") + h(".qswitch");
   const avail = window.innerHeight - h(".qbar") - top;
-  const r = el.getBoundingClientRect();
-  const offset = r.height <= avail - 16 ? top + (avail - r.height) / 2 : top + 8;
-  window.scrollTo({ top: Math.max(0, window.scrollY + r.top - offset), behavior: prefersReduced() ? "auto" : "smooth" });
+  const head = el.querySelector<HTMLElement>(".qa__h")?.offsetHeight ?? 0;
+  const body = el.querySelector<HTMLElement>(".qa__in")?.scrollHeight ?? 0;
+  const height = Math.max(el.getBoundingClientRect().height, head + body + 2);
+  return height <= avail - 16 ? top + (avail - height) / 2 : top + 8;
+}
+
+/** Плавная прокрутка к блоку, пока соседние блоки меняют высоту. В начале заголовок
+ *  остаётся на месте (даже если выше схлопывается большой блок), к концу блок — в центре.
+ *  Цель пересчитывается каждый кадр, поэтому движение без рывков и заканчивается точно. */
+let stopGlide: (() => void) | null = null;
+function glideTo(el: HTMLElement) {
+  stopGlide?.();
+  const html = document.documentElement;
+  const sb = html.style.scrollBehavior;
+  html.style.scrollBehavior = "auto"; // иначе каждый шаг превращается в отдельную «smooth»-прокрутку
+  const startY = window.scrollY;
+  const top0 = el.getBoundingClientRect().top + startY;
+  const dur = prefersReduced() ? 0 : 750;
+  const t0 = performance.now();
+  let raf = 0;
+  let timer = 0;
+  let offset: number | null = null;
+  const stop = () => {
+    cancelAnimationFrame(raf);
+    window.clearTimeout(timer);
+    html.style.scrollBehavior = sb;
+    removeEventListener("wheel", stop);
+    removeEventListener("touchstart", stop);
+    removeEventListener("keydown", stop);
+    stopGlide = null;
+  };
+  // пользователь сам начал листать — не мешаем
+  addEventListener("wheel", stop, { passive: true });
+  addEventListener("touchstart", stop, { passive: true });
+  addEventListener("keydown", stop);
+  const step = (now: number) => {
+    const p = dur ? Math.min(1, (now - t0) / dur) : 1;
+    const docTop = el.getBoundingClientRect().top + window.scrollY;
+    const keep = startY + (docTop - top0);
+    if (offset === null) offset = centerOffset(el);
+    const target = docTop - offset;
+    window.scrollTo(0, Math.max(0, keep + (target - keep) * easeInOut(p)));
+    if (p < 1) raf = requestAnimationFrame(step);
+    else stop();
+  };
+  if (dur) raf = requestAnimationFrame(step);
+  else timer = window.setTimeout(() => step(performance.now()), 100); // без анимаций — один прыжок, когда раскладка устоялась
+  stopGlide = stop;
 }
 
 function useAccGroup(initial: string | null) {
   const [open, setOpen] = useState<string | null>(initial);
-  const [snap, setSnap] = useState<string | null>(null);
   const openRef = useRef(open);
   openRef.current = open;
-  const anchor = useRef<{ el: HTMLElement; top: number } | null>(null);
-  const pending = useRef<HTMLElement | null>(null);
 
   const toggle = useCallback((k: string, el: HTMLElement | null) => {
-    const cur = openRef.current;
-    if (cur === k) {
-      setSnap(null);
+    if (openRef.current === k) {
+      stopGlide?.();
       setOpen(null);
       return;
     }
-    if (el) {
-      anchor.current = cur ? { el, top: el.getBoundingClientRect().top } : null;
-      pending.current = el;
-    }
-    setSnap(cur);
     setOpen(k);
+    if (el) glideTo(el);
   }, []);
 
-  // Предыдущий блок схлопнулся мгновенно — возвращаем нажатый заголовок на то же место экрана
-  useLayoutEffect(() => {
-    const a = anchor.current;
-    anchor.current = null;
-    if (!a) return;
-    const d = a.el.getBoundingClientRect().top - a.top;
-    if (Math.abs(d) > 0.5) window.scrollBy({ top: d, behavior: "instant" as ScrollBehavior });
-  }, [open]);
+  useEffect(() => () => stopGlide?.(), []);
 
-  // Когда раскрытие закончилось — плавно в середину экрана
-  useEffect(() => {
-    const el = pending.current;
-    pending.current = null;
-    if (!el) return;
-    const t = window.setTimeout(() => centerSection(el), prefersReduced() ? 20 : 380);
-    return () => window.clearTimeout(t);
-  }, [open]);
-
-  const value = useMemo<AccGroup>(() => ({ open, snap, toggle }), [open, snap, toggle]);
+  const value = useMemo<AccGroup>(() => ({ open, toggle }), [open, toggle]);
   return { setOpen, value };
 }
 
@@ -156,7 +200,7 @@ function Acc({ k, title, icon, children }: { k: string; title: string; icon: str
   }, [open]);
 
   return (
-    <div ref={root} className={`qa ${open ? "qa--open" : ""} ${open && play ? "qa--play" : ""} ${group.snap === k ? "qa--snap" : ""}`}>
+    <div ref={root} className={`qa ${open ? "qa--open" : ""} ${open && play ? "qa--play" : ""}`}>
       <h3 className="qa__h">
         <button type="button" className="qa__btn" aria-expanded={open} aria-controls={id + "p"} id={id + "b"} onClick={() => group.toggle(k, root.current)}>
           <span className="qa__ic">
@@ -806,11 +850,11 @@ export function QrPage() {
             <h4 className="qr-h4">{c.company.plansTitle}</h4>
             <Checks items={c.company.plans} icon="arrow" />
             <div className="qvideo">
-              <a className="btn btn--ghost btn--sm" href={`https://www.youtube.com/watch?v=${VIDEO_IDS[0]}`} target="_blank" rel="noopener noreferrer">
-                <QIcon name="play" size={20} /> {c.ui.video}
+              <a className="btn btn--yt btn--sm" href={`https://www.youtube.com/watch?v=${VIDEO_IDS[0]}`} target="_blank" rel="noopener noreferrer">
+                <YtLogo /> {c.ui.video}
               </a>
-              <a className="btn btn--ghost btn--sm" href={YOUTUBE_URL} target="_blank" rel="noopener noreferrer">
-                <Icon name="youtube" size={16} /> {c.ui.channel}
+              <a className="btn btn--yt btn--sm" href={YOUTUBE_URL} target="_blank" rel="noopener noreferrer">
+                <YtLogo /> {c.ui.channel}
               </a>
             </div>
           </Acc>
@@ -850,8 +894,8 @@ export function QrPage() {
                   {PHONE2}
                 </span>
               </a>
-              <a href={TELEGRAM_URL} target="_blank" rel="noopener noreferrer">
-                <QIcon name="telegram" size={24} />
+              <a className="qr-contacts__tg" href={TELEGRAM_URL} target="_blank" rel="noopener noreferrer">
+                <TgLogo size={26} />
                 <span>
                   <small>{c.contacts.telegram}</small>
                   {TELEGRAM}
@@ -897,8 +941,8 @@ export function QrPage() {
         <a className="btn btn--primary" href={`tel:${PHONE_RAW}`}>
           <QIcon name="phone" size={21} /> {c.ui.call}
         </a>
-        <a className="btn btn--clay" href={TELEGRAM_URL} target="_blank" rel="noopener noreferrer">
-          <QIcon name="telegram" size={21} /> {c.ui.telegram}
+        <a className="btn btn--tg" href={TELEGRAM_URL} target="_blank" rel="noopener noreferrer">
+          <TgLogo /> {c.ui.telegram}
         </a>
       </nav>
     </div>

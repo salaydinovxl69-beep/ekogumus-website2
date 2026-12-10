@@ -67,9 +67,8 @@
 .qa__t { flex: 1; }
 .qa__chev { flex: none; color: var(--ink-faint); transition: transform .3s var(--ease); }
 .qa--open .qa__chev { transform: rotate(45deg); }
-.qa__p { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .35s var(--ease); }
+.qa__p { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .45s cubic-bezier(.4, 0, .2, 1); }
 .qa--open .qa__p { grid-template-rows: 1fr; }
-.qa--snap .qa__p { transition: none; }
 .qa__in { min-height: 0; overflow: hidden; padding: 0 14px; }
 .qa--open .qa__in { padding-bottom: 14px; }
 .qa__in > :first-child { margin-top: 0; }
@@ -205,6 +204,16 @@
 .qbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px)); background: rgba(244,238,225,.94); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-top: 1px solid var(--line); }
 :root[data-theme="dark"] .qbar { background: rgba(20,22,14,.94); }
 .eko .qbar .btn { padding: 12px 10px; font-size: 15px; }
+/* Фирменные цвета Telegram и YouTube (оттенки с контрастом белого текста ≥ 4,5:1) */
+.eko .btn--tg { background: #0077C2; color: #fff; box-shadow: var(--shadow-sm); }
+.eko .btn--tg:hover { background: #006BB0; transform: translateY(-2px); box-shadow: var(--shadow-md); }
+.eko .btn--yt { background: #E62117; color: #fff; border-color: #E62117; }
+.eko .btn--yt:hover { background: #C4170F; border-color: #C4170F; transform: translateY(-2px); box-shadow: var(--shadow-md); }
+.eko .btn .brandlogo { width: 22px; height: 22px; flex: none; }
+.eko .btn--sm .brandlogo { width: 20px; height: 20px; }
+.qr-contacts a.qr-contacts__tg { background: #0077C2; border-color: #0077C2; color: #fff; }
+.qr-contacts a.qr-contacts__tg:hover { background: #006BB0; }
+.qr-contacts a.qr-contacts__tg small { color: #fff; }
 @media (min-width: 760px) { .qbar { left: 50%; right: auto; width: 520px; transform: translateX(-50%); border: 1px solid var(--line); border-radius: 16px 16px 0 0; } }
 
 /* Меньше движения — по настройке системы */

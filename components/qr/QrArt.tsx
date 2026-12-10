@@ -662,7 +662,7 @@ export function PlantScene({ label }: { label: string }) {
   const u = useUid();
   return (
     <Art label={label} className="qart--plant">
-      <svg viewBox="0 0 260 158" aria-hidden="true">
+      <svg viewBox="0 0 260 158" className="qart__wide" aria-hidden="true">
         <defs>
           <linearGradient id={`${u}sky`} x1="0" y1="0" x2="0" y2="1">
             <stop className="hs-sky1" offset="0" stopColor="#dff0f7" />
@@ -688,7 +688,7 @@ export function PlantScene({ label }: { label: string }) {
             <stop offset="1" stopColor="#a7433f" />
           </linearGradient>
         </defs>
-        <rect width="260" height="158" fill={`url(#${u}sky)`} />
+        <rect x="-400" y="-40" width="1060" height="198" fill={`url(#${u}sky)`} />
         <g className="hs-rays" stroke="#ffcf5a" strokeWidth="1.8" strokeLinecap="round" opacity=".8">
           {Array.from({ length: 10 }, (_, i) => {
             const a = (i * Math.PI) / 5;
@@ -696,11 +696,11 @@ export function PlantScene({ label }: { label: string }) {
           })}
         </g>
         <circle cx="222" cy="26" r="11" fill="#ffd56b" />
-        <path d="M0 92 Q65 86 130 90 T260 88 V158 H0z" fill={`url(#${u}soil)`} />
-        <path d="M0 92 Q65 86 130 90 T260 88" stroke="#8a6440" strokeWidth="2" fill="none" />
+        <path d="M-400 92 H0 Q65 86 130 90 T260 88 H660 V200 H-400z" fill={`url(#${u}soil)`} />
+        <path d="M-400 92 H0 Q65 86 130 90 T260 88 H660" stroke="#8a6440" strokeWidth="2" fill="none" />
         {/* гранулы биогумуса и камешки */}
-        {Array.from({ length: 34 }, (_, i) => {
-          const x = (i * 37) % 252 + 4;
+        {Array.from({ length: 60 }, (_, i) => {
+          const x = ((i * 37) % 560) - 150;
           const y = 100 + ((i * 53) % 54);
           return <circle key={i} className={i % 4 === 0 ? "pl-gran" : undefined} cx={x} cy={y} r={1 + (i % 3) * 0.6} fill={i % 5 === 0 ? "#9a8670" : "#24150b"} style={i % 4 === 0 ? { animationDelay: `${(i % 7) * 0.4}s` } : undefined} />;
         })}

@@ -71,7 +71,7 @@
 .qart--field svg { height: clamp(104px, 28vw, 150px); }
 .qart--mol svg { height: 150px; }
 .qart--proc svg { height: auto; aspect-ratio: 330 / 122; max-height: 190px; }
-.qart--plant svg { height: 178px; }
+.qart--plant svg { height: clamp(178px, 40vw, 230px); }
 .qart--bag svg { height: 130px; }
 .qart--worm svg { height: auto; aspect-ratio: 320 / 116; max-height: 180px; }
 .qart--cert svg { height: 126px; }
@@ -239,3 +239,4 @@
   .qart *, .qcans *, .qi, .qi *, .qa--play .qtime::before, .qa--play .qtime li, .qa--play .qsteps li, .qa--play .qsteps__n, .qa--play .qr-list li, .qa--play .qcard { animation: none !important; }
   .mt-water, .cn__body { transition: none; }
 }
+.qart .qart__wide { overflow: visible; }

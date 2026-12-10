@@ -483,7 +483,6 @@ function NanoPanel({ c }: { c: QrContent }) {
       <div className="qprod">
         <Photo src="/images/originals/Nano_10.png" alt={n.name} />
         <div>
-          <span className="chip chip--clay">{n.badge}</span>
           <h2 className="qr-h2">{n.name}</h2>
           <p className="qr-tagline">{n.tagline}</p>
           <p className="qprod__what">{n.what}</p>
@@ -546,7 +545,6 @@ function BioPanel({ c }: { c: QrContent }) {
       <div className="qprod">
         <Photo src="/images/originals/Eco_10.png" alt={b.name} />
         <div>
-          <span className="chip">{b.badge}</span>
           <h2 className="qr-h2">{b.name}</h2>
           <p className="qr-tagline">{b.tagline}</p>
         </div>

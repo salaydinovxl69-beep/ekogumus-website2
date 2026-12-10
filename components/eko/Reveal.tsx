@@ -53,6 +53,19 @@ function onVisible(el: HTMLElement, cb: () => void, options: IntersectionObserve
   return () => io.disconnect();
 }
 
+/** Состояние появления для своих анимаций (графики, полосы): "static" — видно
+    сразу (так и в пререндере), "pending" — спрятано до прокрутки, "in" — анимируется. */
+export function useRevealState(ref: React.RefObject<HTMLElement | null>) {
+  const [state, setState] = useState<"static" | "pending" | "in">("static");
+  useIsoLayoutEffect(() => {
+    const el = ref.current;
+    if (!el || !shouldAnimate(el)) return;
+    setState("pending");
+    return onVisible(el, () => requestAnimationFrame(() => setState("in")), { threshold: 0.15 });
+  }, []);
+  return state;
+}
+
 export function Reveal({ children, delay = 0, as, className = "", ...rest }: RevealProps) {
   const Tag = (as || "div") as ElementType;
   const ref = useRef<HTMLElement | null>(null);

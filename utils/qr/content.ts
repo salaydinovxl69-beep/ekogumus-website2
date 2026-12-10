@@ -64,7 +64,6 @@ export interface QrContent {
     art: Record<"hero" | "lab" | "mix" | "field" | "mol" | "proc" | "plant" | "bag" | "worm" | "cert", string>;
   };
   hero: {
-    eyebrow: string;
     title: string;
     lead: string;
     kpis: { end: number; suffix: string; l: string }[];
@@ -191,7 +190,6 @@ const ru: QrContent = {
     },
   },
   hero: {
-    eyebrow: "EKOGUMUS · Фергана, с 1988 года",
     title: "Органоминеральные удобрения на основе биогумуса",
     lead: "Жидкий нано-концентрат и гранулы — из живой работы калифорнийских червей, без химии.",
     kpis: [
@@ -514,7 +512,6 @@ const uz: QrContent = {
     },
   },
   hero: {
-    eyebrow: "EKOGUMUS · Фарғона, 1988 йилдан",
     title: "Биогумус асосидаги органо-минерал ўғитлар",
     lead: "Суюқ нано-концентрат ва гранулалар — Калифорния чувалчанглари меҳнати маҳсули, кимёвий моддаларсиз.",
     kpis: [

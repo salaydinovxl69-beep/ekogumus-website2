@@ -645,7 +645,6 @@ export function QrPage() {
         <section className="qr-hero">
           <div className="qr-wrap">
             <HeroScene label={c.ui.art.hero} />
-            <p className="qr-eyebrow">{c.hero.eyebrow}</p>
             <h1 className="qr-h1">{c.hero.title}</h1>
             <p className="qr-lead">{c.hero.lead}</p>
             <div className="qkpis qkpis--hero">

@@ -25,7 +25,6 @@
 
 /* --- Первый экран --- */
 .qr-hero { padding: 20px 0 6px; }
-.qr-eyebrow { font-family: var(--font-mono); font-size: 11.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--clay); margin: 0 0 8px; }
 .qr-h1 { font-size: clamp(1.65rem, 6.6vw, 2.4rem); line-height: 1.08; margin: 0 0 10px; }
 .qr-lead { font-size: 15.5px; line-height: 1.5; color: var(--ink-soft); margin: 0 0 14px; }
 

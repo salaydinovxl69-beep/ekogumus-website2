@@ -2,7 +2,7 @@
    NANOECOVERM и BIOGUMUS — компактно: переключатель продукта, раскрывающиеся
    блоки, графики и калькулятор. Не входит в меню и sitemap, noindex.
    Свой переключатель языка: русский и узбекский (кириллица). */
-import { createContext, useContext, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { Icon } from "../components/eko/Icon";
 import { Slot } from "../components/eko/primitives";
@@ -73,10 +73,76 @@ let hydrated = false;
 const PlayCtx = createContext(true);
 const usePlay = () => useContext(PlayCtx);
 
-function Acc({ title, icon, defaultOpen = false, children }: { title: string; icon: string; defaultOpen?: boolean; children: ReactNode }) {
+/* Открытым может быть только один блок на странице. snap — блок, который закрывается
+   из-за открытия другого: он схлопывается сразу, без анимации, чтобы нажатый заголовок не уезжал. */
+type AccGroup = { open: string | null; snap: string | null; toggle: (k: string, el: HTMLElement | null) => void };
+const AccCtx = createContext<AccGroup>({ open: null, snap: null, toggle: () => {} });
+const DEFAULT_ACC = { nano: "lab", bio: "effects" } as const;
+
+const prefersReduced = () => typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+/** Прокрутить блок в середину видимой области (между шапкой с переключателем и нижней панелью).
+ *  Если блок выше этой области — поставить его верх сразу под шапку. */
+function centerSection(el: HTMLElement) {
+  const h = (sel: string) => document.querySelector(sel)?.getBoundingClientRect().height ?? 0;
+  const top = h(".qr-top") + h(".qswitch");
+  const avail = window.innerHeight - h(".qbar") - top;
+  const r = el.getBoundingClientRect();
+  const offset = r.height <= avail - 16 ? top + (avail - r.height) / 2 : top + 8;
+  window.scrollTo({ top: Math.max(0, window.scrollY + r.top - offset), behavior: prefersReduced() ? "auto" : "smooth" });
+}
+
+function useAccGroup(initial: string | null) {
+  const [open, setOpen] = useState<string | null>(initial);
+  const [snap, setSnap] = useState<string | null>(null);
+  const openRef = useRef(open);
+  openRef.current = open;
+  const anchor = useRef<{ el: HTMLElement; top: number } | null>(null);
+  const pending = useRef<HTMLElement | null>(null);
+
+  const toggle = useCallback((k: string, el: HTMLElement | null) => {
+    const cur = openRef.current;
+    if (cur === k) {
+      setSnap(null);
+      setOpen(null);
+      return;
+    }
+    if (el) {
+      anchor.current = cur ? { el, top: el.getBoundingClientRect().top } : null;
+      pending.current = el;
+    }
+    setSnap(cur);
+    setOpen(k);
+  }, []);
+
+  // Предыдущий блок схлопнулся мгновенно — возвращаем нажатый заголовок на то же место экрана
+  useLayoutEffect(() => {
+    const a = anchor.current;
+    anchor.current = null;
+    if (!a) return;
+    const d = a.el.getBoundingClientRect().top - a.top;
+    if (Math.abs(d) > 0.5) window.scrollBy({ top: d, behavior: "instant" as ScrollBehavior });
+  }, [open]);
+
+  // Когда раскрытие закончилось — плавно в середину экрана
+  useEffect(() => {
+    const el = pending.current;
+    pending.current = null;
+    if (!el) return;
+    const t = window.setTimeout(() => centerSection(el), prefersReduced() ? 20 : 380);
+    return () => window.clearTimeout(t);
+  }, [open]);
+
+  const value = useMemo<AccGroup>(() => ({ open, snap, toggle }), [open, snap, toggle]);
+  return { setOpen, value };
+}
+
+function Acc({ k, title, icon, children }: { k: string; title: string; icon: string; children: ReactNode }) {
   const id = useId();
-  const [open, setOpen] = useState(defaultOpen);
-  const [play, setPlay] = useState(defaultOpen && !hydrated);
+  const group = useContext(AccCtx);
+  const root = useRef<HTMLDivElement>(null);
+  const open = group.open === k;
+  const [play, setPlay] = useState(open && !hydrated);
 
   useEffect(() => {
     if (!open) {
@@ -90,9 +156,9 @@ function Acc({ title, icon, defaultOpen = false, children }: { title: string; ic
   }, [open]);
 
   return (
-    <div className={`qa ${open ? "qa--open" : ""} ${open && play ? "qa--play" : ""}`}>
+    <div ref={root} className={`qa ${open ? "qa--open" : ""} ${open && play ? "qa--play" : ""} ${group.snap === k ? "qa--snap" : ""}`}>
       <h3 className="qa__h">
-        <button type="button" className="qa__btn" aria-expanded={open} aria-controls={id + "p"} id={id + "b"} onClick={() => setOpen(!open)}>
+        <button type="button" className="qa__btn" aria-expanded={open} aria-controls={id + "p"} id={id + "b"} onClick={() => group.toggle(k, root.current)}>
           <span className="qa__ic">
             <QIcon name={icon} size={26} />
           </span>
@@ -491,22 +557,22 @@ function NanoPanel({ c }: { c: QrContent }) {
       <Kpis items={n.kpis} />
       <NanoAnim c={c} />
 
-      <Acc title={n.lab.title} icon="flask" defaultOpen>
+      <Acc k="lab" title={n.lab.title} icon="flask">
         <div className="qart-row">
           <FlaskScene label={c.ui.art.lab} />
           <p className="qr-muted">{n.lab.note}</p>
         </div>
         <LabMeters c={c} />
       </Acc>
-      <Acc title={n.usage.title} icon="drop">
+      <Acc k="usage" title={n.usage.title} icon="drop">
         <UsagePicker c={c} />
       </Acc>
-      <Acc title={n.economy.title} icon="calc">
+      <Acc k="economy" title={n.economy.title} icon="calc">
         <NanoCalc c={c} />
         <h4 className="qr-h4">{n.economy.effectsTitle}</h4>
         <Checks items={n.economy.effects} icon="trend" />
       </Acc>
-      <Acc title={n.problems.title} icon="alert">
+      <Acc k="problems" title={n.problems.title} icon="alert">
         <div className="qcards">
           {n.problems.items.map((p, i) => (
             <div className="qcard" key={p.t} style={{ ["--i" as string]: i }}>
@@ -519,19 +585,19 @@ function NanoPanel({ c }: { c: QrContent }) {
           ))}
         </div>
       </Acc>
-      <Acc title={n.components.title} icon="molecule">
+      <Acc k="components" title={n.components.title} icon="molecule">
         <MoleculeScene label={c.ui.art.mol} />
         <Steps items={n.components.items} />
         <p className="qr-muted">{n.components.custom}</p>
       </Acc>
-      <Acc title={n.production.title} icon="factory">
+      <Acc k="production" title={n.production.title} icon="factory">
         <ProcessScene label={c.ui.art.proc} />
         <Steps items={n.production.steps} />
         <p className="qr-muted">{n.production.final}</p>
         <h4 className="qr-h4">{n.production.recipeTitle}</h4>
         <KvTable rows={n.production.recipe} />
       </Acc>
-      <Acc title={n.pack.title} icon="canister">
+      <Acc k="pack" title={n.pack.title} icon="canister">
         <CanisterPicker c={c} />
       </Acc>
     </div>
@@ -552,25 +618,25 @@ function BioPanel({ c }: { c: QrContent }) {
       <p className="qprod__what">{b.what}</p>
       <Kpis items={b.kpis} />
 
-      <Acc title={b.effects.title} icon="sprout" defaultOpen>
+      <Acc k="effects" title={b.effects.title} icon="sprout">
         <PlantScene label={c.ui.art.plant} />
         <Checks items={b.effects.items} icon="sprout" />
       </Acc>
-      <Acc title={b.comp.title} icon="tubes">
+      <Acc k="comp" title={b.comp.title} icon="tubes">
         <RangeChart rows={BIO_BASE} labels={b.comp.labels} max={100} ticks={[0, 25, 50, 75, 100]} title={b.comp.baseTitle} />
         <RangeChart rows={BIO_NUTRIENTS} labels={b.comp.labels} max={6} ticks={[0, 2, 4, 6]} title={b.comp.nutrientsTitle} />
         <KvTable rows={b.comp.other} />
       </Acc>
-      <Acc title={b.pack.title} icon="bag">
+      <Acc k="bpack" title={b.pack.title} icon="bag">
         <BioPrices c={c} />
       </Acc>
-      <Acc title={b.about.title} icon="leaf">
+      <Acc k="about" title={b.about.title} icon="leaf">
         <KvTable rows={b.about.traits} />
         <h4 className="qr-h4">{b.about.advantagesTitle}</h4>
         <Checks items={b.about.advantages} />
         <p className="qr-muted">{b.about.usage}</p>
       </Acc>
-      <Acc title={b.production.title} icon="worm">
+      <Acc k="bproduction" title={b.production.title} icon="worm">
         <WormScene label={c.ui.art.worm} />
         <Steps items={b.production.steps.map((s) => ({ t: s, d: "" }))} />
       </Acc>
@@ -586,6 +652,7 @@ export function QrPage() {
   const [lang, setLang] = useState<QrLang>("ru");
   const [prod, setProd] = useState<"nano" | "bio">("nano");
   const switchRef = useRef<HTMLDivElement>(null);
+  const acc = useAccGroup(DEFAULT_ACC.nano);
   const c = QR_CONTENT[lang];
 
   useEffect(() => {
@@ -616,12 +683,14 @@ export function QrPage() {
   };
 
   const pickProduct = (p: "nano" | "bio") => {
+    if (p !== prod) acc.setOpen(DEFAULT_ACC[p]);
     setProd(p);
     const el = switchRef.current;
     if (el && el.getBoundingClientRect().top < 0) el.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
   return (
+    <AccCtx.Provider value={acc.value}>
     <div className="qr eko">
       <header className="qr-top">
         <div className="qr-wrap qr-top__in">
@@ -688,7 +757,7 @@ export function QrPage() {
         </section>
 
         <section className="qr-wrap qr-common">
-          <Acc title={c.quality.title} icon="shield">
+          <Acc k="quality" title={c.quality.title} icon="shield">
             <CertScene label={c.ui.art.cert} />
             <Checks items={c.quality.items} icon="award" />
             <h4 className="qr-h4">{c.quality.certs}</h4>
@@ -700,7 +769,7 @@ export function QrPage() {
               ))}
             </div>
           </Acc>
-          <Acc title={c.company.title} icon="barn">
+          <Acc k="company" title={c.company.title} icon="barn">
             <p>{c.company.intro}</p>
             <blockquote className="qquote">
               «{c.company.quote}»<cite>— {c.company.founder}</cite>
@@ -745,7 +814,7 @@ export function QrPage() {
               </a>
             </div>
           </Acc>
-          <Acc title={c.coop.title} icon="contract">
+          <Acc k="coop" title={c.coop.title} icon="contract">
             <div className="qcards qcards--3">
               {c.coop.formats.map((f, i) => (
                 <div className="qcard" key={f.t} style={{ ["--i" as string]: i }}>
@@ -833,5 +902,6 @@ export function QrPage() {
         </a>
       </nav>
     </div>
+    </AccCtx.Provider>
   );
 }

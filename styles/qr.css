@@ -69,6 +69,7 @@
 .qa--open .qa__chev { transform: rotate(45deg); }
 .qa__p { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .35s var(--ease); }
 .qa--open .qa__p { grid-template-rows: 1fr; }
+.qa--snap .qa__p { transition: none; }
 .qa__in { min-height: 0; overflow: hidden; padding: 0 14px; }
 .qa--open .qa__in { padding-bottom: 14px; }
 .qa__in > :first-child { margin-top: 0; }

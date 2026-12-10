@@ -13,7 +13,7 @@ const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..")
 const dist = path.join(root, "dist");
 const ssrDir = path.join(root, "dist-ssr");
 
-const { render, LANGS, PAGES, SITE_URL, localePath } = await import(
+const { render, LANGS, PAGES, SITE_URL, localePath, QR_PATH } = await import(
   pathToFileURL(path.join(ssrDir, "entry-server.js")).href
 );
 
@@ -40,6 +40,19 @@ for (const lang of LANGS) {
     fs.writeFileSync(file, doc);
     count++;
   }
+}
+
+/* Скрытая QR-страница: тоже готовый HTML, но не в sitemap и с noindex */
+{
+  const { html, head } = await render(QR_PATH);
+  const doc = template
+    .replace("<!--app-head-->", head)
+    .replace("<!--app-html-->", html)
+    .replace(/<!--home-preload-start-->[\s\S]*?<!--home-preload-end-->/, "");
+  const file = path.join(dist, outFile(QR_PATH));
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, doc);
+  count++;
 }
 
 const today = new Date().toISOString().slice(0, 10);

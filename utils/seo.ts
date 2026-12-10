@@ -84,3 +84,20 @@ export function applyHead(h: PageHead) {
     document.head.appendChild(l);
   }
 }
+
+/** <head> скрытой QR-страницы: закрыта от индексации, без canonical/hreflang
+    (её нет в sitemap), но с Open Graph — чтобы ссылка красиво выглядела,
+    если её перешлют в мессенджере. */
+export function qrHeadTags(url: string, title: string, description: string): string {
+  return [
+    `<title>${esc(title)}</title>`,
+    `<meta name="description" content="${esc(description)}" />`,
+    `<meta name="robots" content="noindex, nofollow, noarchive" />`,
+    `<meta property="og:url" content="${SITE_URL}${url}" />`,
+    `<meta property="og:title" content="${esc(title)}" />`,
+    `<meta property="og:description" content="${esc(description)}" />`,
+    `<meta property="og:locale" content="ru_RU" />`,
+    `<meta name="twitter:title" content="${esc(title)}" />`,
+    `<meta name="twitter:description" content="${esc(description)}" />`,
+  ].join("\n    ");
+}

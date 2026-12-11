@@ -2,7 +2,7 @@
    NANOECOVERM и BIOGUMUS — компактно: переключатель продукта, раскрывающиеся
    блоки, графики и калькулятор. Не входит в меню и sitemap, noindex.
    Свой переключатель языка: русский и узбекский (кириллица). */
-import { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState, type ImgHTMLAttributes, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { Icon } from "../components/eko/Icon";
 import { Slot } from "../components/eko/primitives";
@@ -185,12 +185,22 @@ function useAccGroup(initial: string | null) {
   return { setOpen, value };
 }
 
+/** Был ли раздел хоть раз открыт. Картинки в свёрнутых разделах грузятся только после первого
+ *  открытия: иначе браузер скачивает их сразу при заходе (превью видео и сертификаты — ~0,5 МБ). */
+const SeenCtx = createContext(true);
+function LazyImg(props: ImgHTMLAttributes<HTMLImageElement>) {
+  // eslint-disable-next-line jsx-a11y/alt-text -- alt приходит в props
+  return useContext(SeenCtx) ? <img {...props} /> : null;
+}
+
 function Acc({ k, title, icon, children }: { k: string; title: string; icon: string; children: ReactNode }) {
   const id = useId();
   const group = useContext(AccCtx);
   const root = useRef<HTMLDivElement>(null);
   const open = group.open === k;
   const [play, setPlay] = useState(open && !hydrated);
+  const [seen, setSeen] = useState(open);
+  if (open && !seen) setSeen(true); // в том же рендере, что и открытие, — высота раздела известна сразу
 
   useEffect(() => {
     if (!open) {
@@ -218,7 +228,9 @@ function Acc({ k, title, icon, children }: { k: string; title: string; icon: str
       </h3>
       <div className="qa__p" id={id + "p"} role="region" aria-labelledby={id + "b"} {...(open ? {} : { inert: "" })}>
         <div className="qa__in">
-          <PlayCtx.Provider value={play}>{children}</PlayCtx.Provider>
+          <SeenCtx.Provider value={seen}>
+            <PlayCtx.Provider value={play}>{children}</PlayCtx.Provider>
+          </SeenCtx.Provider>
         </div>
       </div>
     </div>
@@ -617,7 +629,7 @@ function NanoVideos({ c, k }: { c: QrContent; k: string }) {
         />
       ) : (
         <button type="button" className="qvid__poster" onClick={() => setPlaying(v.id)} aria-label={`${fill(c.ui.play, v.id)}${v.short ? " (Shorts)" : ""}`}>
-          <img src={`https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`} alt="" loading="lazy" decoding="async" width={480} height={360} />
+          <LazyImg src={`https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`} alt="" loading="lazy" decoding="async" width={480} height={360} />
           <svg className="qvid__play" viewBox="0 0 68 48" aria-hidden="true">
             <path d="M66.5 7.7a8.6 8.6 0 0 0-6-6C55.2.3 34 .3 34 .3s-21.2 0-26.5 1.4a8.6 8.6 0 0 0-6 6C.1 13 .1 24 .1 24s0 11 1.4 16.3a8.6 8.6 0 0 0 6 6C12.8 47.7 34 47.7 34 47.7s21.2 0 26.5-1.4a8.6 8.6 0 0 0 6-6C67.9 35 67.9 24 67.9 24s0-11-1.4-16.3z" fill="#E62117" />
             <path d="M45 24 27 14v20z" fill="#fff" />
@@ -874,7 +886,7 @@ export function QrPage() {
             <div className="qcerts">
               {CERT_NUMBERS.map((n) => (
                 <a key={n} href={`/images/originals/certificate_${n}.png`} target="_blank" rel="noopener noreferrer" className="qcerts__a" aria-label={`${c.quality.certs} ${n} — ${c.ui.open}`}>
-                  <img src={`/images/optimized/certificate_${n}-400.webp`} alt="" loading="lazy" decoding="async" width={400} height={560} />
+                  <LazyImg src={`/images/optimized/certificate_${n}-400.webp`} alt="" loading="lazy" decoding="async" width={400} height={560} />
                 </a>
               ))}
             </div>

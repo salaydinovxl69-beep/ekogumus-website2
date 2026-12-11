@@ -83,4 +83,12 @@ export const BIO_PACKS = [
 ];
 
 export const CERT_NUMBERS = [1, 2, 3, 4, 5, 7, 8, 9, 10, 15];
-export const VIDEO_IDS = ["AE9L71IuN7A", "eydxM_NjnLQ"];
+/** Видео о NANOECOVERM на YouTube, в порядке владельца; short — вертикальные Shorts. */
+export const NANO_VIDEOS: { id: string; short: boolean }[] = [
+  { id: "IjuGW9Gm5R4", short: false },
+  { id: "T3vAHqCfsH8", short: true },
+  { id: "kBv2ZT0vRys", short: true },
+  { id: "9rT_ryID0ws", short: false },
+  { id: "rBanWwJ09YU", short: false },
+  { id: "DNhk_pNPefk", short: false },
+];

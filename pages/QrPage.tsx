@@ -35,7 +35,7 @@ import {
   NANO_PRICE,
   NANO_TREATMENTS_PER_CYCLE,
   NANO_USAGE,
-  VIDEO_IDS,
+  NANO_VIDEOS,
   type LabRow,
   type RangeRow,
 } from "../utils/qr/data";
@@ -588,6 +588,63 @@ function Photo({ src, alt }: { src: string; alt: string }) {
   return <Slot src={src} alt={alt} placeholder={alt} className="qr-photo" radius={16} fit="contain" sources={optimizedSources(src)} sizes="(min-width: 760px) 360px, 44vw" />;
 }
 
+/* ---------- Видео ---------- */
+
+/** Видео о NANOECOVERM: превью с YouTube, по нажатию на его месте запускается плеер
+ *  (youtube-nocookie, как на сайте). Играет одно видео; когда раздел закрывают, плеер
+ *  убирается, чтобы звук не продолжал идти из свёрнутого блока. */
+function NanoVideos({ c, k }: { c: QrContent; k: string }) {
+  const group = useContext(AccCtx);
+  const open = group.open === k;
+  const [playing, setPlaying] = useState<string | null>(null);
+  useEffect(() => {
+    if (!open) setPlaying(null);
+  }, [open]);
+  const wide = NANO_VIDEOS.filter((v) => !v.short);
+  const shorts = NANO_VIDEOS.filter((v) => v.short);
+  const order = [...wide, ...shorts]; // номера — в порядке показа
+  const fill = (tpl: string, id: string) =>
+    tpl.replace("{n}", String(order.findIndex((v) => v.id === id) + 1)).replace("{t}", String(order.length));
+  const card = (v: { id: string; short: boolean }) => (
+    <div key={v.id} className={`qvid ${v.short ? "qvid--short" : ""}`}>
+      {playing === v.id ? (
+        <iframe
+          className="qvid__frame"
+          src={`https://www.youtube-nocookie.com/embed/${v.id}?autoplay=1&rel=0&playsinline=1`}
+          title={`${c.nano.video.title}: ${fill(c.ui.videoN, v.id)}`}
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          allowFullScreen
+        />
+      ) : (
+        <button type="button" className="qvid__poster" onClick={() => setPlaying(v.id)} aria-label={`${fill(c.ui.play, v.id)}${v.short ? " (Shorts)" : ""}`}>
+          <img src={`https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`} alt="" loading="lazy" decoding="async" width={480} height={360} />
+          <svg className="qvid__play" viewBox="0 0 68 48" aria-hidden="true">
+            <path d="M66.5 7.7a8.6 8.6 0 0 0-6-6C55.2.3 34 .3 34 .3s-21.2 0-26.5 1.4a8.6 8.6 0 0 0-6 6C.1 13 .1 24 .1 24s0 11 1.4 16.3a8.6 8.6 0 0 0 6 6C12.8 47.7 34 47.7 34 47.7s21.2 0 26.5-1.4a8.6 8.6 0 0 0 6-6C67.9 35 67.9 24 67.9 24s0-11-1.4-16.3z" fill="#E62117" />
+            <path d="M45 24 27 14v20z" fill="#fff" />
+          </svg>
+          {v.short && (
+            <span className="qvid__tag" aria-hidden="true">
+              Shorts
+            </span>
+          )}
+        </button>
+      )}
+    </div>
+  );
+  return (
+    <>
+      <p className="qr-muted">{c.nano.video.text}</p>
+      <div className="qvids qvids--wide">{wide.map(card)}</div>
+      <div className="qvids qvids--short">{shorts.map(card)}</div>
+      <div className="qvideo">
+        <a className="btn btn--yt btn--sm" href={YOUTUBE_URL} target="_blank" rel="noopener noreferrer">
+          <YtLogo /> {c.ui.channel}
+        </a>
+      </div>
+    </>
+  );
+}
+
 /* ---------- Панели продуктов ---------- */
 
 function NanoPanel({ c }: { c: QrContent }) {
@@ -647,6 +704,9 @@ function NanoPanel({ c }: { c: QrContent }) {
       </Acc>
       <Acc k="pack" title={n.pack.title} icon="canister">
         <CanisterPicker c={c} />
+      </Acc>
+      <Acc k="video" title={n.video.title} icon="play">
+        <NanoVideos c={c} k="video" />
       </Acc>
     </div>
   );
@@ -856,9 +916,6 @@ export function QrPage() {
             <h4 className="qr-h4">{c.company.plansTitle}</h4>
             <Checks items={c.company.plans} icon="arrow" />
             <div className="qvideo">
-              <a className="btn btn--yt btn--sm" href={`https://www.youtube.com/watch?v=${VIDEO_IDS[0]}`} target="_blank" rel="noopener noreferrer">
-                <YtLogo /> {c.ui.video}
-              </a>
               <a className="btn btn--yt btn--sm" href={YOUTUBE_URL} target="_blank" rel="noopener noreferrer">
                 <YtLogo /> {c.ui.channel}
               </a>

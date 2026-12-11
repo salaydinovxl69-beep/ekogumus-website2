@@ -186,6 +186,24 @@
 .qcerts__a img { display: block; width: 100%; height: 130px; object-fit: contain; }
 .qvideo { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 
+/* Видео: обычные ролики 16:9, Shorts вертикальные 9:16 */
+.qvids { display: grid; gap: 10px; margin-top: 10px; }
+.qvids--short { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 600px) {
+  .qvids--wide { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .qvids--short { grid-template-columns: repeat(2, minmax(0, 200px)); }
+}
+.qvid { position: relative; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; background: var(--green-900); border: 1px solid var(--line); box-shadow: var(--shadow-sm); }
+.qvid--short { aspect-ratio: 9 / 16; }
+.qvid__poster { position: relative; display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.qvid__poster img { display: block; width: 100%; height: 100%; object-fit: cover; opacity: .92; transition: opacity .3s, transform .4s var(--ease); }
+.qvid__poster:hover img { opacity: 1; transform: scale(1.03); }
+.qvid__poster:focus-visible { outline: 3px solid var(--clay); outline-offset: -3px; }
+.qvid__play { position: absolute; left: 50%; top: 50%; width: 60px; height: 42px; transform: translate(-50%, -50%); filter: drop-shadow(0 2px 6px rgba(0, 0, 0, .35)); transition: transform .25s var(--ease); }
+.qvid__poster:hover .qvid__play { transform: translate(-50%, -50%) scale(1.08); }
+.qvid__tag { position: absolute; left: 8px; top: 8px; padding: 3px 8px; border-radius: 999px; background: rgba(0, 0, 0, .62); color: #fff; font-size: 11.5px; font-weight: 700; letter-spacing: .02em; }
+.qvid__frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+
 /* --- Контакты --- */
 .qr-contacts-sec { background: var(--green-900); color: var(--cream); padding: 26px 0 20px; margin-top: 22px; }
 :root[data-theme="dark"] .qr-contacts-sec { background: #1B1F15; }
@@ -219,6 +237,6 @@
 /* Меньше движения — по настройке системы */
 @media (prefers-reduced-motion: reduce) {
   .qpanel-anim { animation: none; }
-  .qm__bar, .qcols__bar, .qa__p, .qseg__pill, .qa__chev { transition: none; }
+  .qm__bar, .qcols__bar, .qa__p, .qseg__pill, .qa__chev, .qvid__poster img, .qvid__play { transition: none; }
   .qc:not(.qc--play) .qm__bar, .qc:not(.qc--play) .qcols__bar { transform: none; }
 }

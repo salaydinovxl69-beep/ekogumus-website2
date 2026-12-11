@@ -58,7 +58,8 @@ export interface QrContent {
     calcNote: string;
     priceCalcNote: string;
     open: string;
-    video: string;
+    play: string;
+    videoN: string;
     channel: string;
     site: string;
     art: Record<"hero" | "lab" | "mix" | "field" | "mol" | "proc" | "plant" | "bag" | "worm" | "cert", string>;
@@ -83,6 +84,7 @@ export interface QrContent {
     economy: { title: string; effectsTitle: string; effects: string[] };
     production: { title: string; steps: TD[]; final: string; recipeTitle: string; recipe: KV[] };
     pack: { title: string; text: string };
+    video: { title: string; text: string };
   };
   bio: {
     name: string;
@@ -171,7 +173,8 @@ const ru: QrContent = {
     calcNote: "Расчёт по инфографике: 7–10 л на 1 га за обработку; цикл 630–900 тыс. сум/га при наличной цене.",
     priceCalcNote: "Стоимость канистры — по цене за литр.",
     open: "Открыть",
-    video: "Видео о производстве",
+    play: "Смотреть видео {n} из {t}",
+    videoN: "видео {n} из {t}",
     channel: "Канал на YouTube",
     site: "Перейти на сайт",
     art: {
@@ -294,6 +297,7 @@ const ru: QrContent = {
       ],
     },
     pack: { title: "Тара и цены", text: "ПЭТ-канистры 1, 5, 10 и 20 л. Цена за 1 литр: 30 000 сум наличными, 40 000 сум перечислением." },
+    video: { title: "Видео о NANOECOVERM", text: "Ролики с нашего YouTube-канала. Нажмите на видео — оно начнётся прямо здесь." },
   },
   bio: {
     name: "BIOGUMUS",
@@ -491,7 +495,8 @@ const uz: QrContent = {
     calcNote: "Инфографика бўйича ҳисоб: 1 гектарга бир ишловда 7–10 л; нақд нархда цикл 630–900 минг сўм/га.",
     priceCalcNote: "Канистр нархи — 1 литр нархи бўйича.",
     open: "Очиш",
-    video: "Ишлаб чиқариш ҳақида видео",
+    play: "{n}/{t} видеони кўриш",
+    videoN: "видео {n} / {t}",
     channel: "YouTube канали",
     site: "Сайтга ўтиш",
     art: {
@@ -614,6 +619,7 @@ const uz: QrContent = {
       ],
     },
     pack: { title: "Идиш ва нархлар", text: "1, 5, 10 ва 20 литрли ПЭТ-канистрлар. 1 литр нархи: нақд пулда 30 000 сўм, пул ўтказишда 40 000 сўм." },
+    video: { title: "NANOECOVERM ҳақида видео", text: "YouTube каналимиздаги роликлар. Видеони босинг — у шу ернинг ўзида бошланади." },
   },
   bio: {
     name: "BIOGUMUS",

@@ -7,17 +7,18 @@
     "dev": "vite",
     "build": "node scripts/optimize-images.mjs && vite build && vite build --ssr entry-server.tsx --outDir dist-ssr && node scripts/prerender.mjs",
     "preview": "vite preview",
-    "optimize-images": "node scripts/optimize-images.mjs"
+    "optimize-images": "node scripts/optimize-images.mjs",
+    "cutouts": "node scripts/cutout-products.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/geologica": "^5.3.1",
     "@fontsource-variable/jetbrains-mono": "^5.2.8",
     "@fontsource-variable/manrope": "^5.2.8",
-    "@fontsource/open-sans": "^5.2.7",
     "@fontsource/spectral": "^5.2.8",
+    "motion": "^15.0.3",
     "react": "18.3.1",
     "react-dom": "18.3.1",
-    "react-router-dom": "6.30.6",
-    "sonner": "^2.0.7"
+    "react-router-dom": "6.30.6"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "4.1.12",

@@ -1,4 +1,9 @@
+import { site } from "./site/ru";
+
 export const ru = {
+  // Тексты нового дизайна — отдельным файлом
+  site,
+
   // Header & Navigation
   nav: {
     home: "Главная",
@@ -348,7 +353,6 @@ export const ru = {
             "Высококонцентрированное жидкое удобрение быстрого действия",
           volume: "1",
           price: "30000",
-          image: "images/originals/ECO_10_KG.png"
         },
         {
           name: "NANOEKOVERM",
@@ -356,7 +360,6 @@ export const ru = {
             "Высококонцентрированное жидкое удобрение быстрого действия",
           volume: "5",
           price: "150000",
-          image: "images/originals/ECO_10_KG.png"
         },
         {
           name: "NANOEKOVERM",
@@ -364,7 +367,6 @@ export const ru = {
             "Высококонцентрированное жидкое удобрение быстрого действия",
           volume: "10",
           price: "300000",
-          image: "images/originals/ECO_10_KG.png"
         },
       ],
     },
@@ -389,7 +391,6 @@ export const ru = {
             "Компактная упаковка для небольших участков и домашнего использования",
           weight: "1",
           price: "6500",
-          image: "images/originals/ECO_10_KG.png"
         },
         {
           name: "BIOGUMUS",
@@ -398,7 +399,6 @@ export const ru = {
           weight: "1.5",
           price: "8500",
 
-          image: "images/originals/ECO_10_KG.png"
         },
         {
           name: "BIOGUMUS",
@@ -406,7 +406,6 @@ export const ru = {
             "Удобная упаковка для небольшого огорода и балконных растений",
           weight: "2",
           price: "13000",
-          image: "images/originals/ECO_10_KG.png"
         },
         {
           name: "BIOGUMUS",
@@ -415,7 +414,6 @@ export const ru = {
           weight: "2.5",
           price: "14500",
 
-          image: "images/originals/ECO_10_KG.png"
         },
         {
           name: "BIOGUMUS",
@@ -423,7 +421,6 @@ export const ru = {
             "Популярная упаковка для дачных участков и теплиц",
           weight: "3",
           price: "16500",
-          image: "images/originals/ECO_10_KG.png"
         },
         {
           name: "BIOGUMUS",
@@ -431,7 +428,6 @@ export const ru = {
             "Экономичная упаковка для средних участков и хозяйств",
           weight: "7",
           price: "33000",
-          image: "images/originals/ECO_10_KG.png"
         },
         {
           name: "BIOGUMUS",
@@ -439,7 +435,6 @@ export const ru = {
             "Практичная упаковка для фермерских хозяйств",
           weight: "10",
           price: "48000",
-          image: "images/originals/ECO_10_KG.png"
         },
         {
           name: "BIOGUMUS",
@@ -447,7 +442,6 @@ export const ru = {
             "Профессиональная упаковка для крупных теплиц и плантаций",
           weight: "20",
           price: "93000",
-          image: "images/originals/ECO_10_KG.png"
         },
       ],
     },
@@ -477,7 +471,7 @@ export const ru = {
       achievementsTitle: "Наши достижения",
       achievements: {
         customers: "Более 1000 довольных клиентов",
-        export: "Экспорт в 2 стран региона",
+        export: "Экспорт в 2 страны региона",
         laboratory: "Собственная лаборатория контроля качества",
         certification:
           "Сертификация по международным стандартам",
@@ -569,8 +563,6 @@ export const ru = {
       "Основные разделы сайта EKOGUMUS для быстрой навигации",
     closeMenu: "Закрыть меню",
     openMenu: "Открыть меню",
-    skipToContent: "Перейти к содержимому",
-    slideLabel: "Слайд",
     phoneCall: "Позвонить",
     sendEmail: "Написать email",
     youtube: "YouTube канал",
@@ -925,7 +917,7 @@ export const ru = {
       },
       {
         id: 4,
-        title: "Фермерам Узбекистана ставили продукцию EKOGUMUS более 1600 тонн",
+        title: "Фермерам Узбекистана поставили более 1600 тонн продукции EKOGUMUS",
         excerpt:
           "На основании постановления 97 Кабинета министров Республики Узбекистан наша организация поставила биогумус фермерам Улугнорского и Бешарикского районов для эксперимента для выращивания хлопчатника с марта по апрель текущего года более 1600 тонн",
         date: "2025-04-28",
@@ -1128,7 +1120,7 @@ export const ru = {
     },
     about: {
       title1: "Дело длиною",
-      title2: "в три поколения",
+      title2: "в три поколения",
       quote:
         "Мы продолжаем расширять и развивать дело нашего отца — землю нужно кормить, чтобы она кормила нас.",
       timelineTitle: "От участка земли до лидера отрасли",

@@ -15,7 +15,7 @@
         }
       })();
     </script>
-    <meta name="theme-color" content="#F3ECDD" />
+    <meta name="theme-color" content="#FAFCF6" />
 
     <!-- title, description, canonical, hreflang, og:url/title/description/locale,
          twitter:title/description — подставляются для каждой страницы и языка
@@ -35,39 +35,15 @@
     <meta name="twitter:image" content="https://ecogumus.com/images/optimized/og-image.jpg" />
 
     <!-- Favicon (единственный, корректный абсолютный путь) -->
-    <link rel="icon" type="image/webp" href="/images/optimized/logo-80.webp" />
+    <link rel="icon" type="image/webp" href="/images/optimized/logo_1-80.webp" />
 
-    <!-- «Земля и Зерно» typography — Spectral · Manrope · JetBrains Mono:
-         самохостинг через @fontsource (см. main.tsx), Google Fonts CDN не используется -->
 
-    <!--home-preload-start-->
-    <!-- LCP-изображение главной: preload стартует загрузку до исполнения JS.
-         imagesrcset/imagesizes должны совпадать с <picture> hero в HomePage.tsx -->
-    <link
-      rel="preload"
-      as="image"
-      type="image/webp"
-      imagesrcset="
-        /images/optimized/NanoEco_3-480.webp 480w,
-        /images/optimized/NanoEco_3-800.webp 800w,
-        /images/optimized/NanoEco_3-1200.webp 1200w,
-        /images/optimized/NanoEco_3-1600.webp 1600w
-      "
-      imagesizes="(min-width: 980px) 60vw, (min-width: 500px) 460px, 92vw"
-      fetchpriority="high"
-    />
-    <!--home-preload-end-->
 
-    <!-- Превью видео и embed-плеер запрашиваются только на /products -->
-    <link rel="dns-prefetch" href="https://i.ytimg.com" />
-    <link rel="dns-prefetch" href="https://www.youtube-nocookie.com" />
-
-    <!-- Inline critical CSS: warm cream background visible before JS loads, prevents white flash.
-         Theme-aware so a returning dark-mode visitor doesn't see a light flash either. -->
+    <!-- Фон до загрузки стилей. На проде все стили и предзагрузку шрифтов
+         встраивает в страницу scripts/prerender.mjs -->
     <style>
-      html { background: #F3ECDD; }
-      body { margin: 0; background: #F3ECDD; min-height: 100vh; }
-      html[data-theme="dark"], body[data-theme="dark"] { background: #14160E; }
+      body { margin: 0; background: #FAFCF6; }
+      html[data-theme="dark"] body { background: #0F1A14; }
     </style>
 
     <!-- JSON-LD: Organization structured data -->

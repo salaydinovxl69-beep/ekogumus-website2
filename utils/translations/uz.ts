@@ -1,4 +1,9 @@
+import { site } from "./site/uz";
+
 export const uz = {
+  // Тексты нового дизайна — отдельным файлом
+  site,
+
   // Header & Navigation
   nav: {
     home: 'Bosh sahifa',
@@ -360,21 +365,18 @@ export const uz = {
           description: 'Tez ta\'sir ko\'rsatadigan yuqori konsentrlangan suyuq o\'g\'it',
           volume: '1',
           price: '30000',
-          marketplace: 'https://uzum.uz/products/NANOEKOVERM-1l',
         },
         {
           name: 'NANOEKOVERM',
           description: 'Ildiz oziqlantirishlari uchun suyuq organik konsentrat',
           volume: '2',
           price: '150000',
-          marketplace: 'https://uzum.uz/products/NANOEKOVERM-2l',
         },
         {
           name: 'NANOEKOVERM',
           description: 'Barcha turdagi o\'simliklar uchun universal suyuq konsentrat',
           volume: '3',
           price: '300000',
-          marketplace: 'https://uzum.uz/products/NANOEKOVERM-3l',
         },
       ],
     },
@@ -397,56 +399,48 @@ export const uz = {
           description: 'Kichik maydonlar va uy ishlatish uchun ixcham qadoq',
           weight: '1',
           price: '6500',
-          marketplace: 'https://uzum.uz/products/EKOGUMUS-1kg',
         },
         {
           name: 'BIOGUMUS Standart 1.5kg',
           description: 'Xona o\'simliklari va ko\'chatlar uchun optimal qadoq',
           weight: '1.5',
           price: '8500',
-          marketplace: 'https://uzum.uz/products/EKOGUMUS-1-5kg',
         },
         {
           name: 'BIOGUMUS',
           description: 'Kichik bog\' va balkon o\'simliklari uchun qulay qadoq',
           weight: '2',
           price: '13000',
-          marketplace: 'https://uzum.uz/products/EKOGUMUS-2kg',
         },
         {
           name: 'BIOGUMUS',
           description: 'Bog\' o\'simliklari va gulzorlar uchun ideal tanlov',
           weight: '2.5',
           price: '14500',
-          marketplace: 'https://uzum.uz/products/EKOGUMUS-2-5kg',
         },
         {
           name: 'BIOGUMUS',
           description: 'Dacha uchastkalar va issiqxonalar uchun mashhur qadoq',
           weight: '3',
           price: '16500',
-          marketplace: 'https://uzum.uz/products/EKOGUMUS-3kg',
         },
         {
           name: 'BIOGUMUS',
           description: 'O\'rta uchastkalar va xo\'jaliklar uchun tejamkor qadoq',
           weight: '7',
           price: '33000',
-          marketplace: 'https://uzum.uz/products/EKOGUMUS-7kg',
         },
         {
           name: 'BIOGUMUS',
           description: 'Fermer xo\'jaliklari uchun amaliy qadoq',
           weight: '10',
           price: '48000',
-          marketplace: 'https://uzum.uz/products/EKOGUMUS-10kg',
         },
         {
           name: 'BIOGUMUS',
           description: 'Katta issiqxonalar va plantatsiyalar uchun professional qadoq',
           weight: '20',
           price: '93000',
-          marketplace: 'https://uzum.uz/products/EKOGUMUS-20kg',
         },
       ],
     },

@@ -3,7 +3,11 @@
      /            → dist/index.html        /uz          → dist/uz.html
      /products    → dist/products.html     /uz/products → dist/uz/products.html
    Cloudflare (assets, html_handling по умолчанию) отдаёт /uz/products из
-   uz/products.html без редиректа. Плюс sitemap.xml со связями hreflang. */
+   uz/products.html без редиректа. Плюс sitemap.xml со связями hreflang.
+
+   Скорость: стили встраиваются в HTML (первая отрисовка не ждёт отдельный
+   файл), шрифты и код нужной страницы и языка получают preload/modulepreload,
+   поэтому всё грузится параллельно, а не цепочкой. */
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
@@ -17,10 +21,60 @@ const { render, LANGS, PAGES, SITE_URL, localePath, QR_PATH } = await import(
   pathToFileURL(path.join(ssrDir, "entry-server.js")).href
 );
 
-const template = fs.readFileSync(path.join(dist, "index.html"), "utf8");
-for (const marker of ["<!--app-head-->", "<!--app-html-->", "<!--home-preload-start-->"]) {
-  if (!template.includes(marker)) throw new Error(`index.html: нет метки ${marker}`);
-}
+const read = (f) => fs.readFileSync(path.join(dist, f), "utf8");
+const template = read("index.html");
+const qrTemplate = read("qr.html");
+for (const [name, tpl] of [["index.html", template], ["qr.html", qrTemplate]])
+  for (const marker of ["<!--app-head-->", "<!--app-html-->"]) if (!tpl.includes(marker)) throw new Error(`${name}: нет метки ${marker}`);
+
+/* Манифест Vite: исходный файл → файл сборки */
+const manifestFile = path.join(dist, ".vite", "manifest.json");
+const manifest = JSON.parse(fs.readFileSync(manifestFile, "utf8"));
+const built = (src) => {
+  const hit = manifest[src];
+  if (!hit) throw new Error(`prerender: в манифесте сборки нет ${src}`);
+  return hit;
+};
+const PAGE_SRC = {
+  "/": "pages/HomePage.tsx",
+  "/products": "pages/ProductPage.tsx",
+  "/about": "pages/AboutPage.tsx",
+  "/cooperation": "pages/CooperationPage.tsx",
+  "/news": "pages/NewsPage.tsx",
+  "/contacts": "pages/ContactsPage.tsx",
+};
+/* Файл и всё, что он импортирует статически */
+const chunks = (src, seen = new Set()) => {
+  const c = built(src);
+  if (seen.has(c.file)) return seen;
+  seen.add(c.file);
+  for (const i of c.imports ?? []) chunks(i, seen);
+  return seen;
+};
+
+const cssLinks = [...template.matchAll(/<link rel="stylesheet"[^>]*href="\/([^"]+)"[^>]*>/g)];
+if (!cssLinks.length) throw new Error("prerender: в index.html нет файла стилей");
+const css = cssLinks.map((m) => read(m[1])).join("");
+const fontFile = (alphabet) => {
+  const hit = css.match(new RegExp(`/assets/geologica-${alphabet}-wght-normal-[\\w-]+\\.woff2`));
+  if (!hit) throw new Error(`prerender: в стилях нет шрифта ${alphabet}`);
+  return hit[0];
+};
+const FONTS = { ru: [fontFile("cyrillic"), fontFile("latin")], uz: [fontFile("latin")], en: [fontFile("latin")] };
+
+const hints = (page, lang) => {
+  const known = chunks("index.html");
+  const js = [...chunks(PAGE_SRC[page]), ...chunks(`utils/translations/${lang}.ts`)].filter((f) => !known.has(f));
+  return [
+    ...FONTS[lang].map((f) => `<link rel="preload" as="font" type="font/woff2" href="${f}" crossorigin>`),
+    ...[...new Set(js)].map((f) => `<link rel="modulepreload" crossorigin href="/${f}">`),
+    `<style>${css}</style>`,
+    // disabled: не скачивается. Нужен загрузчику Vite — он видит, что стили уже
+    // на странице, и не запрашивает файл повторно
+    ...cssLinks.map((m) => `<link rel="stylesheet" href="/${m[1]}" disabled>`),
+  ].join("\n    ");
+};
+const site = cssLinks.reduce((doc, m) => doc.replace(m[0], ""), template);
 
 const outFile = (url) => (url === "/" ? "index.html" : url.slice(1) + ".html");
 
@@ -29,12 +83,11 @@ for (const lang of LANGS) {
   for (const page of PAGES) {
     const url = localePath(page, lang);
     const { html, head } = await render(url);
-    let doc = template
+    // функции вместо строк: в HTML и CSS встречается «$», у replace он особый
+    const doc = site
       .replace('<html lang="ru">', `<html lang="${lang}">`)
-      .replace("<!--app-head-->", head)
-      .replace("<!--app-html-->", html);
-    // preload фото первого экрана нужен только на главной
-    if (page !== "/") doc = doc.replace(/<!--home-preload-start-->[\s\S]*?<!--home-preload-end-->/, "");
+      .replace("<!--app-head-->", () => `${head}\n    ${hints(page, lang)}`)
+      .replace("<!--app-html-->", () => html);
     const file = path.join(dist, outFile(url));
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(file, doc);
@@ -42,18 +95,17 @@ for (const lang of LANGS) {
   }
 }
 
-/* Скрытая QR-страница: тоже готовый HTML, но не в sitemap и с noindex */
+/* Скрытая QR-страница: своя сборка (qr.html), не в sitemap и с noindex */
 {
   const { html, head } = await render(QR_PATH);
-  const doc = template
-    .replace("<!--app-head-->", head)
-    .replace("<!--app-html-->", html)
-    .replace(/<!--home-preload-start-->[\s\S]*?<!--home-preload-end-->/, "");
+  const doc = qrTemplate.replace("<!--app-head-->", () => head).replace("<!--app-html-->", () => html);
   const file = path.join(dist, outFile(QR_PATH));
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, doc);
+  fs.rmSync(path.join(dist, "qr.html"));
   count++;
 }
+fs.rmSync(path.dirname(manifestFile), { recursive: true, force: true });
 
 const today = new Date().toISOString().slice(0, 10);
 const PRIORITY = { "/": "1.0", "/products": "0.9", "/about": "0.8", "/cooperation": "0.8", "/contacts": "0.8", "/news": "0.7" };
@@ -82,8 +134,10 @@ ${urls.join("\n")}
 
 /* CSP: sha256 встроенного скрипта темы (index.html) — в dist/_headers */
 const headersFile = path.join(dist, "_headers");
-const inline = [...template.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+const inlineOf = (tpl) => [...tpl.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+const inline = inlineOf(template);
 if (inline.length !== 1) throw new Error(`prerender: ожидался 1 встроенный <script> в index.html, найдено ${inline.length} — обновите CSP в public/_headers`);
+if (inlineOf(qrTemplate).join() !== inline.join()) throw new Error("prerender: встроенный <script> в qr.html и index.html должен совпадать — в CSP один хеш");
 const themeHash = "sha256-" + createHash("sha256").update(inline[0]).digest("base64");
 const headers = fs.readFileSync(headersFile, "utf8");
 if (!headers.includes("__THEME_SCRIPT_HASH__")) throw new Error("prerender: в _headers нет __THEME_SCRIPT_HASH__");

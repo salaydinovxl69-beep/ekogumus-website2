@@ -1,142 +1,87 @@
-/* «Земля и Зерно» — News page (category filter + article modal). */
-import { useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+/* Новости: свежая — крупно, остальные списком. Полный текст открывается в окне. */
+import { useState } from "react";
+import { Dialog } from "../components/site/Dialog";
+import { PageLink, withTransition } from "../components/site/PageLink";
+import { PageTop } from "../components/site/PageTop";
+import { Photo } from "../components/site/Photo";
 import { useLanguage } from "../contexts/LanguageContext";
-import { usePageMeta } from "../hooks/usePageMeta";
-import { useScrollLock } from "../hooks/useScrollLock";
-import { Icon } from "../components/eko/Icon";
-import { Reveal, useFocusTrap } from "../components/eko/Reveal";
-import { Eyebrow, Slot } from "../components/eko/primitives";
 import { formatDate } from "../utils/formatDate";
-import { optimizedSources } from "../utils/img";
 
-const IMG_BY_KEYWORD: Record<string, string> = {
-  "factory production line": "/images/originals/news_content_5.jpg",
-  "international shipping fertilizers": "/images/originals/news_card_img_1.jpg",
-  "certificate quality standards": "/images/originals/news_card_img_2.jpg",
-  "cotton field fertilizer": "/images/originals/news_card_img_3.png",
+/* Ключ — поле image в словаре новостей */
+const PHOTOS: Record<string, [string, [number, number]]> = {
+  "factory production line": ["news_content_5", [480, 318]],
+  "international shipping fertilizers": ["news_card_img_1", [480, 360]],
+  "certificate quality standards": ["news_card_img_2", [480, 360]],
+  "cotton field fertilizer": ["news_card_img_3", [480, 360]],
 };
 
 export function NewsPage() {
-  const { t, language, lp } = useLanguage();
-  const navigate = useNavigate();
-  usePageMeta();
-  const en = t.eko.news;
-
-  // ISO dates (YYYY-MM-DD) sort lexicographically; newest first.
-  const items = [...t.news.mockNews].sort((a, b) => b.date.localeCompare(a.date));
-  const cats = [t.news.categories.all, ...Array.from(new Set(items.map((n) => t.news.categories[n.category as keyof typeof t.news.categories])))];
-  const [cat, setCat] = useState(t.news.categories.all);
-  const list = cat === t.news.categories.all ? items : items.filter((n) => t.news.categories[n.category as keyof typeof t.news.categories] === cat);
+  const { t, language } = useLanguage();
+  const n = t.news;
+  const e = t.eko.news;
+  const [cat, setCat] = useState("all");
   const [openId, setOpenId] = useState<number | null>(null);
-  const open = items.find((n) => n.id === openId);
+  const [shownId, setShownId] = useState(1);
 
-  const cardRef = useRef<HTMLDivElement | null>(null);
-  useFocusTrap(cardRef, openId != null, () => setOpenId(null));
-  useScrollLock(openId != null);
-
-  const fmtDate = (d: string) => formatDate(d, language);
+  const items = [...n.mockNews].sort((a, b) => b.date.localeCompare(a.date));
+  const cats = ["all", ...new Set(items.map((x) => x.category))];
+  const list = cat === "all" ? items : items.filter((x) => x.category === cat);
+  const shown = items.find((x) => x.id === shownId)!;
+  const catName = (c: string) => n.categories[c as keyof typeof n.categories];
 
   return (
-    <div className="page eko">
-      <section className="phero phero--news">
-        <div className="container">
-          <Reveal>
-            <Eyebrow variant="green">{en.eyebrow}</Eyebrow>
-          </Reveal>
-          <Reveal delay={1}>
-            <h1 className="display phero__title" style={{ maxWidth: 720 }}>
-              {en.title1}
-              <br />
-              <em>{en.title2}</em>
-            </h1>
-          </Reveal>
-          <Reveal delay={2}>
-            <p className="lead" style={{ maxWidth: 560 }}>
-              {en.subtitle}
-            </p>
-          </Reveal>
-        </div>
-      </section>
-
-      <section className="section section--tight">
-        <div className="container">
-          <Reveal className="newsfilter">
+    <>
+      <PageTop title={`${e.title1} ${e.title2}`} lead={e.subtitle} />
+      <section className="sec">
+        <div className="wrap">
+          <div className="filter" role="group" aria-label={n.title}>
             {cats.map((c) => (
-              <button key={c} className={`newsfilter__btn ${cat === c ? "on" : ""}`} onClick={() => setCat(c)}>
-                {c}
+              <button key={c} type="button" aria-pressed={c === cat} onClick={() => withTransition(() => setCat(c))}>
+                {catName(c)}
               </button>
             ))}
-          </Reveal>
-
-          <div className="newsgrid">
-            {list.map((n, i) => (
-              <Reveal
-                key={n.id}
-                delay={(i % 3) as 0 | 1 | 2}
-                className={`newscard ${i === 0 ? "newscard--tall" : ""}`}
-                onClick={() => setOpenId(n.id)}
-              >
-                <div className="newscard__media">
-                  <Slot
-                    src={IMG_BY_KEYWORD[n.image]}
-                    alt={n.title}
-                    placeholder={en.imagePlaceholder}
-                    className="newscard__photo"
-                    radius={0}
-                    sources={optimizedSources(IMG_BY_KEYWORD[n.image])}
-                    sizes="(min-width: 900px) 360px, 92vw"
-                    priority={i === 0}
-                  />
-                  <span className="newscard__cat chip">
-                    {t.news.categories[n.category as keyof typeof t.news.categories]}
-                  </span>
-                </div>
-                <div className="newscard__body">
-                  <span className="newscard__date mono">{fmtDate(n.date)}</span>
-                  <h2>{n.title}</h2>
-                  <p>{n.excerpt}</p>
-                  <span className="newscard__more">
-                    {t.news.readMore} <Icon name="arrow" size={16} className="arrow" />
-                  </span>
-                </div>
-              </Reveal>
-            ))}
           </div>
+          <ul className="news">
+            {list.map((x, i) => {
+              const [src, size] = PHOTOS[x.image];
+              return (
+                <li key={x.id} className="news__item" style={{ viewTransitionName: `news-${x.id}` }}>
+                  <Photo src={src} size={size} alt="" sizes={i === 0 ? "(min-width: 860px) 640px, 92vw" : "(min-width: 860px) 300px, 36vw"} eager={i === 0} />
+                  <div>
+                    <p className="soft">
+                      {formatDate(x.date, language)}, {catName(x.category).toLowerCase()}
+                    </p>
+                    <h2>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShownId(x.id);
+                          setOpenId(x.id);
+                        }}
+                      >
+                        {x.title}
+                      </button>
+                    </h2>
+                    <p className="news__text">{x.excerpt}</p>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
         </div>
       </section>
-
-      {/* Article modal */}
-      {open && (
-        <div className="eko-modal eko" onClick={() => setOpenId(null)}>
-          <div className="modal__card article" ref={cardRef} onClick={(ev) => ev.stopPropagation()} role="dialog" aria-modal="true" aria-label={open.title}>
-            <button className="modal__close" aria-label={t.purchaseModal.close} onClick={() => setOpenId(null)}>
-              <Icon name="close" size={22} />
-            </button>
-            <span className="chip" style={{ marginBottom: 14 }}>
-              {t.news.categories[open.category as keyof typeof t.news.categories]}
-            </span>
-            <span className="newscard__date mono" style={{ display: "block", marginBottom: 10 }}>
-              {fmtDate(open.date)}
-            </span>
-            <h3 className="article__title">{open.title}</h3>
-            <div className="article__media">
-              <Slot src={IMG_BY_KEYWORD[open.image]} alt={open.title} placeholder={en.imagePlaceholder} radius={12} sources={optimizedSources(IMG_BY_KEYWORD[open.image])} sizes="(min-width: 800px) 640px, 90vw" />
-            </div>
-            <p className="article__text">{open.excerpt}</p>
-            <p className="article__text muted">{en.fullTextNote}</p>
-            <button
-              className="btn btn--primary"
-              onClick={() => {
-                setOpenId(null);
-                navigate(lp("/contacts"));
-              }}
-            >
-              {en.contactUs} <Icon name="arrow" size={17} className="arrow" />
-            </button>
-          </div>
-        </div>
-      )}
-    </div>
+      <Dialog open={openId !== null} onClose={() => setOpenId(null)} label={shown.title} className="dialog--wide">
+        <article className="article">
+          <p className="soft">{formatDate(shown.date, language)}</p>
+          <h2 className="dialog__title">{shown.title}</h2>
+          <Photo src={PHOTOS[shown.image][0]} size={PHOTOS[shown.image][1]} alt="" sizes="(min-width: 860px) 760px, 92vw" />
+          <p>{shown.excerpt}</p>
+          <p className="soft">{e.fullTextNote}</p>
+          <PageLink className="btn btn--leaf btn--sm" to="/contacts" onClick={() => setOpenId(null)}>
+            {e.contactUs}
+          </PageLink>
+        </article>
+      </Dialog>
+    </>
   );
 }

@@ -26,21 +26,16 @@ export class ErrorBoundary extends Component<Props, State> {
   public render() {
     if (this.state.hasError) {
       return this.props.fallback || (
-        <div className="min-h-screen flex items-center justify-center bg-gray-50">
-          <div className="text-center p-8">
-            <h1 className="text-2xl font-bold text-gray-800 mb-4">
-              Что-то пошло не так
-            </h1>
-            <p className="text-gray-600 mb-4">
-              Произошла ошибка при загрузке приложения.
-            </p>
-            <button
-              onClick={() => window.location.reload()}
-              className="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600 transition-colors"
-            >
-              Перезагрузить страницу
-            </button>
-          </div>
+        // стили — прямо здесь: экран ошибки не должен зависеть от загрузки CSS
+        <div style={{ minHeight: '100vh', display: 'grid', placeContent: 'center', gap: 16, padding: 32, textAlign: 'center' }}>
+          <h1 style={{ fontSize: 26, margin: 0 }}>Что-то пошло не так</h1>
+          <p style={{ margin: 0 }}>Произошла ошибка при загрузке приложения.</p>
+          <button
+            onClick={() => window.location.reload()}
+            style={{ justifySelf: 'center', padding: '12px 22px', border: 0, borderRadius: 12, background: '#FFD41F', color: '#10281A', font: 'inherit', fontWeight: 600 }}
+          >
+            Перезагрузить страницу
+          </button>
         </div>
       );
     }

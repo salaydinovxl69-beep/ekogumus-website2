@@ -16,3 +16,6 @@ export const MAP_LAT = "40.389200";
 export const MAP_LON = "71.772094";
 export const YANDEX_MAP_EMBED_URL = `https://yandex.ru/map-widget/v1/?ll=${MAP_LON},${MAP_LAT}&z=16&pt=${MAP_LON},${MAP_LAT},pm2rdm`;
 export const YANDEX_MAP_ROUTE_URL = `https://yandex.ru/maps/?rtext=~${MAP_LAT},${MAP_LON}`;
+
+/** Ссылка на чат с готовым текстом: человеку останется нажать «Отправить». */
+export const telegramText = (text: string) => `${TELEGRAM_URL}?text=${encodeURIComponent(text)}`;

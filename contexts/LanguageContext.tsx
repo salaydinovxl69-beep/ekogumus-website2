@@ -126,13 +126,11 @@ export function LanguageProvider({ children, initialDicts = {} }: LanguageProvid
 
   const lp = (path: string) => localePath(path, language);
 
-  /* Спиннер только если словаря ещё нет совсем. При смене языка показываем
+  /* Пустой экран — только если словаря ещё нет совсем. При смене языка показываем
      прежний словарь, пока грузится новый: без размонтирования приложения. */
   if (!t) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <div className="w-10 h-10 border-4 border-ekogumus-green/30 border-t-ekogumus-green rounded-full animate-spin" />
-      </div>
+      <div className="page-loading" />
     );
   }
 

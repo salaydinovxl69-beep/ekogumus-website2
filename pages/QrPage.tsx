@@ -3,7 +3,6 @@
    блоки, графики и калькулятор. Не входит в меню и sitemap, noindex.
    Свой переключатель языка: русский и узбекский (кириллица). */
 import { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState, type ImgHTMLAttributes, type ReactNode } from "react";
-import { Link } from "react-router-dom";
 import { Icon } from "../components/eko/Icon";
 import { Slot } from "../components/eko/primitives";
 import { BrandLogo } from "../components/eko/BrandLogo";
@@ -1002,9 +1001,10 @@ export function QrPage() {
                 </span>
               </div>
             </div>
-            <Link className="btn btn--light qr-site" to={lang === "uz" ? "/uz" : "/"}>
+            {/* обычная ссылка: основной сайт — отдельная сборка со своими стилями */}
+            <a className="btn btn--light qr-site" href={lang === "uz" ? "/uz" : "/"}>
               {c.ui.site} <QIcon name="arrow" size={20} />
-            </Link>
+            </a>
             <p className="qr-foot">
               © {new Date().getFullYear()} {c.footer}
             </p>

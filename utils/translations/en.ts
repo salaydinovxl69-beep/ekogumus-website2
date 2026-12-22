@@ -1,4 +1,9 @@
+import { site } from "./site/en";
+
 export const en = {
+  // Тексты нового дизайна — отдельным файлом
+  site,
+
   // Header & Navigation
   nav: {
     home: 'Home',
@@ -340,21 +345,18 @@ export const en = {
           description: 'High-concentration fast-acting liquid fertilizer',
           volume: '1',
           price: '30000',
-          marketplace: 'https://uzum.uz/products/ekoliquid-1l',
         },
         {
           name: 'NANOEKOVERM',
           description: 'Liquid organic concentrate for root feeding',
           volume: '2',
           price: '150000',
-          marketplace: 'https://uzum.uz/products/ekoliquid-2l',
         },
         {
           name: 'NANOEKOVERM',
           description: 'Universal liquid concentrate for all plant types',
           volume: '3',
           price: '300000',
-          marketplace: 'https://uzum.uz/products/ekoliquid-3l',
         },
       ],
     },
@@ -377,56 +379,48 @@ export const en = {
           description: 'Compact package for small plots and home use',
           weight: '1',
           price: '6500',
-          marketplace: 'https://uzum.uz/products/EKOGUMUS-1kg',
         },
         {
           name: 'BIOGUMUS',
           description: 'Optimal package for indoor plants and seedlings',
           weight: '1.5',
           price: '8500',
-          marketplace: 'https://uzum.uz/products/EKOGUMUS-1-5kg',
         },
         {
           name: 'BIOGUMUS',
           description: 'Convenient package for small gardens and balcony plants',
           weight: '2',
           price: '13000',
-          marketplace: 'https://uzum.uz/products/EKOGUMUS-2kg',
         },
         {
           name: 'BIOGUMUS',
           description: 'Perfect choice for garden plants and flower beds',
           weight: '2.5',
           price: '14500',
-          marketplace: 'https://uzum.uz/products/EKOGUMUS-2-5kg',
         },
         {
           name: 'BIOGUMUS',
           description: 'Popular package for cottage plots and greenhouses',
           weight: '3',
           price: '16500',
-          marketplace: 'https://uzum.uz/products/EKOGUMUS-3kg',
         },
         {
           name: 'BIOGUMUS',
           description: 'Economical package for medium plots and farms',
           weight: '7',
           price: '33000',
-          marketplace: 'https://uzum.uz/products/EKOGUMUS-7kg',
         },
         {
           name: 'BIOGUMUS',
           description: 'Practical package for farming operations',
           weight: '10',
           price: '48000',
-          marketplace: 'https://uzum.uz/products/EKOGUMUS-10kg',
         },
         {
           name: 'BIOGUMUS',
           description: 'Professional package for large greenhouses and plantations',
           weight: '20',
           price: '93000',
-          marketplace: 'https://uzum.uz/products/EKOGUMUS-20kg',
         },
       ],
     },

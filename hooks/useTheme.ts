@@ -4,8 +4,8 @@ export type Theme = "light" | "dark";
 
 const STORAGE_KEY = "eg-theme";
 const THEME_COLOR: Record<Theme, string> = {
-  light: "#F3ECDD",
-  dark: "#14160E",
+  light: "#FAFCF6",
+  dark: "#0F1A14",
 };
 
 function readTheme(): Theme {

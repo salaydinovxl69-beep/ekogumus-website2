@@ -1,82 +1,92 @@
-/* «Как лист становится биогумусом»: прокрутка ведёт одну и ту же горсть частиц
-   через четыре этапа. Без JS и при отключённом движении остаётся обычный список. */
-import { useEffect, useRef, useState } from "react";
+/* «Как лист становится биогумусом»: четыре сцены, снятые одной камерой на одном
+   месте. Прокрутка переключает этап, сцена проигрывается и держится до следующего.
+   Без JS и при отключённом движении — список с неподвижными кадрами. */
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useLanguage } from "../../../contexts/LanguageContext";
-import { cutoutRatio, cutoutUrl } from "../Cutout";
-import { GroundEdge } from "../GroundEdge";
 import { calm } from "../PageLink";
 import { VideoDialog } from "../VideoDialog";
+import { Clip } from "../scene/Clip";
+import { PHONE, Scene } from "../scene/Scene";
+import { Strip } from "../scene/Strip";
 import { whenNear } from "../whenIdle";
 import { Icon } from "../../eko/Icon";
+
+const SHOTS = [
+  { name: "leaves", loop: false },
+  { name: "worms", loop: true },
+  { name: "sieve", loop: true },
+  { name: "bag", loop: false },
+] as const;
 
 export function Process() {
   const { t } = useLanguage();
   const p = t.site.process;
   const section = useRef<HTMLElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLOListElement>(null);
-  const canvas = useRef<HTMLCanvasElement>(null);
   const [step, setStep] = useState(0);
+  const [furthest, setFurthest] = useState(0);
   const [video, setVideo] = useState(false);
 
   useEffect(() => {
     let gone = false;
-    const undo: (() => void)[] = [];
+    let undo = () => {};
     const cancel = whenNear(section.current!, async () => {
-      const [{ createProcessScene }, { scroll }] = await Promise.all([import("../../../lib/soil/processScene"), import("../../../lib/soil/scroll")]);
-      if (gone || !canvas.current || !list.current) return;
-      // мешок уже скачан для первого экрана — берём ту же картинку
-      const bag = document.querySelector<HTMLImageElement>(".hero__bag img")?.currentSrc || cutoutUrl("Eco_20", 760);
-      const scene = createProcessScene(canvas.current, { bag, bagRatio: cutoutRatio("Eco_20"), still: calm() });
+      const { scroll } = await import("../../../lib/scene/scroll");
+      if (gone || !list.current) return;
       const steps = list.current.children.length;
       // на телефоне сцена закрывает верх экрана: «середина чтения» ниже
-      const eye = window.matchMedia("(max-width: 860px)").matches ? 0.76 : 0.5;
-      undo.push(
-        scene.destroy,
-        scroll(
-          (progress: number) => {
-            const at = Math.max(0, Math.min(steps - 1, progress * steps - 0.5));
-            scene.setProgress(at);
-            setStep(Math.round(at));
-          },
-          { target: list.current, offset: [`start ${eye}`, `end ${eye}`] }
-        )
+      const eye = window.matchMedia(PHONE).matches ? 0.78 : 0.56;
+      undo = scroll(
+        (progress: number) => {
+          const now = Math.max(0, Math.min(steps - 1, Math.floor(progress * steps)));
+          setStep(now);
+          setFurthest((f) => Math.max(f, now));
+          if (!calm()) stage.current?.style.setProperty("--near", progress.toFixed(3));
+        },
+        { target: list.current, offset: [`start ${eye}`, `end ${eye}`] }
       );
     });
     return () => {
       gone = true;
       cancel();
-      undo.forEach((f) => f());
+      undo();
     };
   }, []);
 
   return (
     <section ref={section} className="process on-soil" id="process">
-      <div className="wrap process__grid">
-        <div className="process__scene">
-          <canvas ref={canvas} role="img" aria-label={p.sceneAlt} />
-        </div>
-        <div className="process__text">
-          <h2>{p.title}</h2>
-          <ol ref={list} className="process__steps">
-            {p.steps.map((s, i) => (
-              <li key={s.t} data-on={i === step || undefined}>
-                <span className="process__n" aria-hidden="true">
-                  {i + 1}
-                </span>
-                <h3>{s.t}</h3>
-                <p>{s.d}</p>
-                {i === p.steps.length - 1 && (
-                  <button type="button" className="btn btn--line btn--sm" onClick={() => setVideo(true)}>
-                    <Icon name="play" size={18} />
-                    {p.video}
-                  </button>
-                )}
-              </li>
-            ))}
-          </ol>
-        </div>
+      <div ref={stage} className="process__stage" role="img" aria-label={p.sceneAlt} style={{ "--near": 0 } as CSSProperties}>
+        {SHOTS.map((s, i) => (
+          <div key={s.name} className="process__shot" data-on={i === step || undefined}>
+            <Scene name={`step-${s.name}`} phone={`step-${s.name}-m`} alt="" sizes="100vw" phoneSizes="60vw" />
+            <Clip name={s.name} loop={s.loop} on={i === step} load={i <= furthest + 1} />
+          </div>
+        ))}
       </div>
-      <GroundEdge side="up" tone="var(--soil-3)" />
+      <div className="wrap process__head">
+        <h2>{p.title}</h2>
+      </div>
+      <div className="wrap process__body">
+        <ol ref={list} className="process__steps">
+          {p.steps.map((s, i) => (
+            <li key={s.t} data-on={i === step || undefined}>
+              <span className="process__n" aria-hidden="true">
+                {i + 1}
+              </span>
+              <h3>{s.t}</h3>
+              <p>{s.d}</p>
+              {i === p.steps.length - 1 && (
+                <button type="button" className="btn btn--line btn--sm" onClick={() => setVideo(true)}>
+                  <Icon name="play" size={18} />
+                  {p.video}
+                </button>
+              )}
+            </li>
+          ))}
+        </ol>
+      </div>
+      <Strip name="edge" />
       <VideoDialog open={video} onClose={() => setVideo(false)} />
     </section>
   );

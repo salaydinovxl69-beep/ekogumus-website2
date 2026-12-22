@@ -1,12 +1,12 @@
 /* О компании. История показана ростом куста: росток 1988 года, крепкий куст
    1997-го, урожай сегодня. */
-import { useState, type CSSProperties } from "react";
+import { useState } from "react";
 import { Dialog } from "../components/site/Dialog";
 import { PageLink } from "../components/site/PageLink";
 import { PageTop } from "../components/site/PageTop";
 import { Photo } from "../components/site/Photo";
-import { Grass } from "../components/site/home/Landscape";
-import { TomatoPlant, TomatoSymbols } from "../components/site/home/Tomato";
+import { Scene } from "../components/site/scene/Scene";
+import { Strip } from "../components/site/scene/Strip";
 import { useLanguage } from "../contexts/LanguageContext";
 
 /* № 15 в исходных файлах — точная копия № 9, поэтому здесь его нет */
@@ -21,7 +21,7 @@ const DOCS: [number, number, number][] = [
   [3, 800, 1133],
   [5, 751, 1280],
 ];
-const GROWTH = [0.24, 0.62, 1];
+const GROWTH = ["grow-1", "grow-2", "grow-4"] as const;
 
 export function AboutPage() {
   const { t } = useLanguage();
@@ -48,26 +48,22 @@ export function AboutPage() {
       <section className="sec growth">
         <div className="wrap">
           <h2>{e.timelineTitle}</h2>
-          <svg width="0" height="0" aria-hidden="true" className="defs">
-            <defs>
-              <TomatoSymbols />
-            </defs>
-          </svg>
-          <ol className="growth__row">
-            {years.map((y, i) => (
-              <li key={y.year}>
-                <svg viewBox="0 0 320 462" aria-hidden="true" style={{ "--g": GROWTH[i] } as CSSProperties}>
-                  <TomatoPlant />
-                </svg>
-                <div className="growth__text">
-                  {i === 0 && <Grass id="grass-years" />}
-                  <b>{y.year}</b>
-                  <h3>{y.title}</h3>
-                  <p>{y.description}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
+        </div>
+        <div className="growth__bed">
+          <Strip name="turf" wind={0.09} />
+        <ol className="wrap growth__row">
+          {years.map((y, i) => (
+            <li key={y.year}>
+              <Scene name={GROWTH[i]} alt="" sizes="(max-width: 720px) 118px, 320px" wind={0.012} />
+              <div className="growth__text">
+                <b>{y.year}</b>
+                <h3>{y.title}</h3>
+                <p>{y.description}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+          <Strip name="edge" />
         </div>
       </section>
 

@@ -1,6 +1,6 @@
-/* Верх внутренних страниц: то же небо и та же линия травы, что на главной. */
+/* Верх внутренних страниц: то же небо и та же трава, что на главной. */
 import type { ReactNode } from "react";
-import { Grass, Landscape } from "./home/Landscape";
+import { Strip } from "./scene/Strip";
 
 interface Props {
   title: ReactNode;
@@ -13,7 +13,6 @@ interface Props {
 export function PageTop({ title, lead, children, aside }: Props) {
   return (
     <section className="top">
-      <Landscape />
       <div className="wrap top__in">
         <div className="top__text">
           <h1>{title}</h1>
@@ -22,9 +21,7 @@ export function PageTop({ title, lead, children, aside }: Props) {
         </div>
         {aside && <div className="top__aside">{aside}</div>}
       </div>
-      <div className="top__ground">
-        <Grass id="grass-top" />
-      </div>
+      <Strip name="turf" wind={0.09} />
     </section>
   );
 }

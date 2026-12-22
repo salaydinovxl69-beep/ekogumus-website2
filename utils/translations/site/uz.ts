@@ -10,14 +10,7 @@ export const site: typeof ruSite = {
     sub: "Biogumus asosidagi organomineral o'g'itlar. 1988-yildan beri Farg'onada ishlab chiqaramiz: organikani Kaliforniya chuvalchanglari qayta ishlaydi.",
     shop: "O'g'it tanlash",
     calc: "Gektarga hisoblash",
-    feed: "Chuvalchanglarni boqish",
-    plantAlt: "Tuproq bilan birga o'sayotgan pomidor tupi",
-    hints: {
-      idle: "Tuproqqa bosing va chuvalchanglarga barg tashlang",
-      eat: "Chuvalchanglar bargni biogumusga aylantirmoqda",
-      grow: "Ildizlar oziqlandi, tup o'sdi",
-      harvest: "Pomidorlar pishdi. Biogumus shunday ishlaydi",
-    },
+    alt: "Yer kesimi: yumshoq qora tuproqda kaliforniya chuvalchanglari o'rmalaydi, yuqorida pomidor tuplari, 20 kg BIOGUMUS qopi va NANOECOVERM kanistri turibdi",
   },
   process: {
     title: "Barg qanday qilib biogumusga aylanadi",
@@ -43,8 +36,9 @@ export const site: typeof ruSite = {
   },
   compare: {
     title: "Yerda nima o'zgaradi",
-    sub: "Pastga aylantiring: biogumus dala bo'ylab yuradi va tuproq ko'z oldingizda o'zgaradi.",
-    alt: "Sxema: chapda holdan toygan tuproq va zaif tuplar, o'ngda biogumusli tuproq, chuqur ildizlar va hosil",
+    sub: "Chegarani torting yoki sahifani aylantiring: bitta egat, biogumusdan oldin va keyin.",
+    alt: "O'ngda quruq, yorilgan yer va zaif tuplar, chapda biogumusli yumshoq tuproq, chuqur ildizlar, chuvalchanglar va pishgan pomidorlar",
+    drag: "Biogumusli va holdan toygan tuproq orasidagi chegara",
     before: "Holdan toygan tuproq",
     after: "Biogumusli tuproq",
     facts: [
@@ -58,8 +52,7 @@ export const site: typeof ruSite = {
     title: "Dalangizga qancha kerak",
     sub: "NANOECOVERM me'yori — bitta ishlov uchun gektariga 7–10 litr. Mavsumda uch marta ishlov beriladi.",
     area: "Maydon, ga",
-    slider: "Dala maydoni, gektar. Traktorni torting",
-    drag: "Traktorni torting",
+    slider: "Dala maydoni, gektar",
     perPass: "Bitta ishlov uchun",
     perSeason: "Mavsumga, 3 ta ishlov",
     cans: "20 l lik kanistr",

@@ -1,16 +1,4 @@
 /* ---------- Верх внутренних страниц ---------- */
-.top {
-  position: relative;
-  overflow: clip;
-  background: linear-gradient(var(--sky-1), var(--sky-2) 85%);
-}
-.top .land {
-  height: min(300px, 62%);
-  bottom: 40px;
-}
-.top .land__trees--near {
-  display: none;
-}
 .top__in {
   position: relative;
   display: grid;
@@ -21,7 +9,8 @@
 }
 .top__text {
   align-self: center;
-  padding-block: 48px 72px;
+  /* низ — под полосу травы */
+  padding-block: 44px clamp(72px, 7.4vw, 124px);
 }
 .top__text > :only-child {
   max-width: 14em;
@@ -41,14 +30,10 @@
 .top__aside {
   justify-self: end;
 }
-.top__ground {
-  position: relative;
-  height: 40px;
-  background: linear-gradient(#6b4227, #4a2d1a);
-}
 .top__photo img {
-  width: min(300px, 26vw);
-  margin-block: 40px -14px;
+  width: min(230px, 24vw);
+  /* портрет основателя целиком над травой, земля его не закрывает */
+  margin-block: 32px 78px;
   border-radius: 6px;
   rotate: 2deg;
   box-shadow: 0 16px 34px -18px rgb(20 10 5 / 0.55);
@@ -56,7 +41,7 @@
 .stackbags {
   display: flex;
   align-items: flex-end;
-  margin-bottom: -8px;
+  margin-bottom: 4px;
 }
 /* Ширина — из атрибута width: место занято ещё до загрузки картинки (CLS) */
 .stackbags img {
@@ -71,27 +56,25 @@
 }
 @media (max-width: 860px) {
   .top__in {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     min-height: 0;
   }
   .top__text {
-    padding-block: 28px 56px;
+    padding-block: 28px 102px;
   }
   .top__text:not(:only-child) {
     padding-bottom: 4px;
-  }
-  .top .land__trees {
-    display: none;
   }
   .top__aside {
     justify-self: center;
   }
   .top__photo img {
-    width: min(210px, 52vw);
-    margin-top: 12px;
+    width: min(190px, 48vw);
+    margin-block: 14px 92px;
   }
   .stackbags {
-    zoom: 0.78;
+    margin-bottom: 42px;
+    zoom: 0.7;
   }
 }
 
@@ -410,106 +393,6 @@
 }
 
 /* ---------- О компании ---------- */
-.defs {
-  position: absolute;
-}
-.growth {
-  padding-bottom: 0;
-  overflow-x: clip;
-}
-.growth__row {
-  isolation: isolate;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 0 clamp(20px, 4vw, 64px);
-}
-.growth__row li {
-  display: grid;
-  grid-template-rows: auto 1fr;
-  justify-items: center;
-}
-.growth__row li > svg {
-  position: relative;
-  z-index: 1;
-  width: auto;
-  height: clamp(190px, 27vw, 370px);
-  margin-bottom: -10px;
-  overflow: visible;
-}
-.growth__text {
-  position: relative;
-  width: 100%;
-  padding: 40px 0 clamp(40px, 5vw, 72px);
-  color: var(--on-soil);
-}
-/* Земля под кустами: во всю ширину экрана, позади текста */
-.growth__text::before {
-  content: "";
-  position: absolute;
-  inset: 0 -100vw;
-  z-index: -1;
-  background: linear-gradient(#5b3a24, var(--soil-2) 60%);
-}
-.growth__text .grass {
-  left: -100vw;
-  width: 300vw;
-}
-.growth__text b {
-  display: block;
-  font-size: var(--step-3);
-  font-weight: 740;
-  letter-spacing: -0.04em;
-  line-height: 1;
-  color: var(--sun);
-}
-.growth__text h3 {
-  margin-block: 14px 8px;
-}
-.growth__text p {
-  color: var(--on-soil-2);
-}
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    @keyframes grow {
-      from {
-        --g: 0.06;
-      }
-    }
-    /* Кусты вырастают, пока блок въезжает в экран */
-    .growth__row li > svg {
-      animation: grow linear both;
-      animation-timeline: view();
-      animation-range: entry 10% cover 45%;
-    }
-  }
-}
-@media (max-width: 720px) {
-  .growth__row {
-    grid-template-columns: 1fr;
-  }
-  .growth__row li {
-    grid-template: auto / 118px 1fr;
-    align-items: end;
-    gap: 16px;
-    padding-block: 26px;
-  }
-  .growth__row li > svg {
-    height: 170px;
-    margin: 0;
-  }
-  .growth__text {
-    padding: 0;
-  }
-  .growth {
-    padding-bottom: 24px;
-    background: linear-gradient(#5b3a24, var(--soil-2) 60%);
-    color: var(--on-soil);
-  }
-  .growth__text::before,
-  .growth__text .grass {
-    display: none;
-  }
-}
 .quote blockquote {
   margin: 0;
 }

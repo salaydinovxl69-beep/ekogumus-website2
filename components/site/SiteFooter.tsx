@@ -3,15 +3,15 @@ import { EMAIL, LINKEDIN_URL, PHONE, PHONE2, PHONE_RAW, TELEGRAM, TELEGRAM_URL, 
 import { NAV_ROUTES } from "../../utils/nav";
 import { Icon } from "../eko/Icon";
 import { Brand } from "./Brand";
-import { GroundEdge } from "./GroundEdge";
 import { PageLink } from "./PageLink";
+import { Strip } from "./scene/Strip";
 
 export function SiteFooter() {
   const { t } = useLanguage();
   const f = t.footer;
   return (
     <footer className="footer on-soil">
-      <GroundEdge side="down" tone="var(--soil-2)" variant={3} />
+      <Strip name="turf" wind={0.09} />
       <div className="wrap footer__grid">
         <div className="footer__brand">
           <Brand />

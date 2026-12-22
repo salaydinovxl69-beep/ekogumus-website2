@@ -9,6 +9,7 @@ import "./styles/site/fonts.css";
 import "./styles/site/base.css";
 import "./styles/site/home.css";
 import "./styles/site/pages.css";
+import "./styles/site/scenes.css";
 
 /* Язык — из адреса. Словарь и код страницы грузим до первого рендера, чтобы он
    совпал с пререндеренным HTML: тогда React «оживляет» готовую разметку

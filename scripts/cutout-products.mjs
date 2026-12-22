@@ -1,4 +1,4 @@
-/* Фото товаров без фона (public/images/cutouts/) и бесшовная текстура биогумуса.
+/* Фото товаров без фона (public/images/cutouts/).
    Исходники — public/images/originals/. Запускать вручную, когда меняются фото:
      npm run cutouts
    Как работает: фон на студийных снимках ровный бежевый, поэтому «заливаем» его
@@ -107,36 +107,9 @@ async function cutout(name, { step = 13, chroma = 8, cropX = 1, open = 3 }) {
   return [name, +(trimmed.info.width / trimmed.info.height).toFixed(4)];
 }
 
-/* Крупный план биогумуса с фото Products.png → плитка без швов:
-   выравниваем освещение и плавно накладываем противоположные края. */
-async function humusTile(size = 384, blend = 90) {
-  const S = size + blend;
-  const crop = sharp(path.join(src, "Products.png")).removeAlpha().extract({ left: 306, top: 1160, width: 400, height: 400 }).resize(S, S);
-  const a = await crop.clone().raw().toBuffer();
-  const low = await crop.clone().blur(60).raw().toBuffer();
-  const px = (x, y, c) => {
-    const i = (y * S + x) * 3 + c;
-    return a[i] - low[i] + [58, 34, 22][c];
-  };
-  const o = Buffer.alloc(size * size * 3);
-  for (let y = 0; y < size; y++)
-    for (let x = 0; x < size; x++) {
-      const tx = x < blend ? x / blend : 1, ty = y < blend ? y / blend : 1;
-      for (let c = 0; c < 3; c++) {
-        const v =
-          px(x, y, c) * tx * ty +
-          (tx < 1 ? px(x + size, y, c) * (1 - tx) * ty : 0) +
-          (ty < 1 ? px(x, y + size, c) * tx * (1 - ty) : 0) +
-          (tx < 1 && ty < 1 ? px(x + size, y + size, c) * (1 - tx) * (1 - ty) : 0);
-        o[(y * size + x) * 3 + c] = Math.max(0, Math.min(255, v));
-      }
-    }
-  await sharp(o, { raw: { width: size, height: size, channels: 3 } }).webp({ quality: 50, effort: 6 }).toFile(path.join(out, "humus-tile.webp"));
-}
-
-const [ratios] = await Promise.all([Promise.all(Object.entries(ITEMS).map(([n, o]) => cutout(n, o))), humusTile()]);
+const ratios = await Promise.all(Object.entries(ITEMS).map(([n, o]) => cutout(n, o)));
 fs.writeFileSync(
   path.join(root, "utils/cutouts.json"),
   JSON.stringify({ heights: HEIGHTS, ratio: Object.fromEntries(ratios) }, null, 1) + "\n"
 );
-console.log(`Готово: ${ratios.length} товаров, ${HEIGHTS.length} размера, плитка биогумуса.`);
+console.log(`Готово: ${ratios.length} товаров, ${HEIGHTS.length} размера.`);

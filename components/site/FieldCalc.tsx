@@ -1,36 +1,15 @@
-/* Калькулятор NANOECOVERM. Ползунок — поле, бегунок — трактор: за ним земля
-   темнеет и всходит. Нормы и цена — из utils/qr/data.ts. */
+/* Калькулятор NANOECOVERM: площадь → канистры, литры и цена.
+   Нормы и цена — из utils/qr/data.ts. */
 import { useState, type CSSProperties } from "react";
 import { useLanguage } from "../../contexts/LanguageContext";
 import { telegramText } from "../../utils/contacts";
 import { money, num } from "../../utils/packs";
 import { NANO_DOSE_PER_HA, NANO_PRICE, NANO_TREATMENTS_PER_CYCLE } from "../../utils/qr/data";
 import { Icon } from "../eko/Icon";
-import { Cutout } from "./Cutout";
+import { Canisters } from "./Canisters";
 
 const MAX = 100;
 const range = (a: string, b: string) => (a === b ? a : `${a}–${b}`);
-
-function Tractor() {
-  return (
-    <svg className="tractor" viewBox="0 0 132 84" aria-hidden="true">
-      <path d="M20 42h10l6-28h34l7 24h36c6 0 9 4 9 9v15H20Z" className="tractor__body" />
-      <path d="M42 20h23l5 19H37Z" className="tractor__glass" />
-      <path d="M96 38V16h6v22" className="tractor__pipe" />
-      <path d="M2 46h20v18H2Z" className="tractor__tank" />
-      <g className="tractor__wheel">
-        <circle cx="38" cy="60" r="23" />
-        <path d="M38 41v38M19 60h38M25 47l26 26M51 47L25 73" />
-        <circle cx="38" cy="60" r="8" />
-      </g>
-      <g className="tractor__wheel tractor__wheel--s">
-        <circle cx="106" cy="68" r="15" />
-        <path d="M106 56v24M94 68h24" />
-        <circle cx="106" cy="68" r="5" />
-      </g>
-    </svg>
-  );
-}
 
 export function FieldCalc() {
   const { t, language } = useLanguage();
@@ -51,29 +30,24 @@ export function FieldCalc() {
 
   return (
     <section className="sec sec--mist calc" id="calc">
-      <div className="wrap calc__top">
+      <div className="wrap">
         <div className="sec__head">
           <h2>{c.title}</h2>
           <p className="lead">{c.sub}</p>
         </div>
-        <Cutout name="Nano_10" alt="NANOECOVERM" height={230} className="calc__can" />
-      </div>
-      <div className="calc__field" style={{ "--p": at.toFixed(4) } as CSSProperties}>
-        <div className="calc__soil" />
-        <div className="calc__crop" />
-        <div className="wrap calc__track">
-          <Tractor />
-          <input
-            type="range"
-            min={1}
-            max={MAX}
-            step={1}
-            value={Math.max(1, Math.min(MAX, ha))}
-            onChange={(e) => setText(e.target.value)}
-            aria-label={c.slider}
-            aria-valuetext={`${num(ha, language, 2)} ${c.ha}`}
-          />
-        </div>
+        <Canisters sure={cans[0]} maybe={cans[1]} />
+        <input
+          className="calc__range"
+          type="range"
+          min={1}
+          max={MAX}
+          step={1}
+          value={Math.max(1, Math.min(MAX, ha))}
+          onChange={(e) => setText(e.target.value)}
+          aria-label={c.slider}
+          aria-valuetext={`${num(ha, language, 2)} ${c.ha}`}
+          style={{ "--p": at.toFixed(4) } as CSSProperties}
+        />
       </div>
       <div className="wrap calc__out">
         <label className="calc__area">

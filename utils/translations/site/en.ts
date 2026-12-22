@@ -10,14 +10,7 @@ export const site: typeof ruSite = {
     sub: "Organomineral fertilizers based on vermicompost. Made in Fergana since 1988: California red worms do the processing.",
     shop: "Choose a fertilizer",
     calc: "Calculate per hectare",
-    feed: "Feed the worms",
-    plantAlt: "A tomato plant that grows with the soil",
-    hints: {
-      idle: "Tap the soil to drop the worms a leaf",
-      eat: "The worms are turning the leaf into vermicompost",
-      grow: "The roots got fed and the plant grew",
-      harvest: "The tomatoes are ripe. That is how vermicompost works",
-    },
+    alt: "A slice of earth: California red worms crawl through loose dark soil, with tomato plants, a 20 kg BIOGUMUS bag and a NANOECOVERM canister above",
   },
   process: {
     title: "How a leaf becomes vermicompost",
@@ -43,8 +36,9 @@ export const site: typeof ruSite = {
   },
   compare: {
     title: "What changes in the soil",
-    sub: "Scroll: vermicompost moves across the field and the soil changes in front of you.",
-    alt: "Diagram: depleted soil and weak plants on the left, soil with vermicompost, deep roots and a harvest on the right",
+    sub: "Drag the divider or just scroll: the same bed before and after vermicompost.",
+    alt: "Dry cracked ground and weak plants on the right; loose soil with vermicompost, deep roots, worms and ripe tomatoes on the left",
+    drag: "Divider between soil with vermicompost and depleted soil",
     before: "Depleted soil",
     after: "Soil with vermicompost",
     facts: [
@@ -58,8 +52,7 @@ export const site: typeof ruSite = {
     title: "How much your field needs",
     sub: "NANOECOVERM takes 7–10 litres per hectare per treatment. A season has three treatments.",
     area: "Area, ha",
-    slider: "Field area in hectares. Drag the tractor",
-    drag: "Drag the tractor",
+    slider: "Field area in hectares",
     perPass: "Per treatment",
     perSeason: "Per season, 3 treatments",
     cans: "20 L canisters",

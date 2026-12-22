@@ -50,9 +50,17 @@ export interface WindOptions {
   onStop: () => void;
 }
 
+const pause = () => new Promise((done) => setTimeout(done));
+
 async function bitmap(url: string) {
   const blob = await (await fetch(url)).blob();
   return createImageBitmap(blob, { premultiplyAlpha: "premultiply" });
+}
+
+/** Программная отрисовка: браузер без видеокарты не всегда честно отказывает сам */
+function onProcessor(gl: WebGLRenderingContext) {
+  const info = gl.getExtension("WEBGL_debug_renderer_info");
+  return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER)));
 }
 
 /** Возвращает функцию остановки. Если устройство не тянет, ветер выключается сам. */
@@ -65,11 +73,12 @@ export function createWind(canvas: HTMLCanvasElement, o: WindOptions): () => voi
   const box = canvas.parentElement!;
 
   void (async () => {
-    const [img, still, mask] = await Promise.all([bitmap(o.image), o.pin && bitmap(o.pin.image), o.pin && bitmap(o.pin.mask)]);
-    if (gone) return;
-    // без видеокарты ветер считал бы процессор — тогда остаёмся на снимке
+    // без видеокарты ветер считал бы процессор — тогда остаёмся на снимке и ничего не качаем
     const gl = canvas.getContext("webgl", { premultipliedAlpha: true, antialias: false, powerPreference: "low-power", failIfMajorPerformanceCaveat: true });
     if (!gl) return;
+    if (onProcessor(gl)) return void gl.getExtension("WEBGL_lose_context")?.loseContext();
+    const [img, still, mask] = await Promise.all([bitmap(o.image), o.pin && bitmap(o.pin.image), o.pin && bitmap(o.pin.mask)]);
+    if (gone) return;
     const prog = gl.createProgram()!;
     for (const [type, text] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, FRAG]] as const) {
       const s = gl.createShader(type)!;
@@ -94,9 +103,13 @@ export function createWind(canvas: HTMLCanvasElement, o: WindOptions): () => voi
       gl.uniform1i(u(name), unit);
       source?.close();
     };
+    // снимки грузим в видеопамять по одному, чтобы не занимать страницу надолго
     texture(0, "img", img);
+    await pause();
     texture(1, "still", still);
+    await pause();
     texture(2, "mask", mask);
+    if (gone) return void gl.getExtension("WEBGL_lose_context")?.loseContext();
     const cut = cutOf(o.ground);
     gl.uniform1f(u("cut"), cut);
     gl.uniform1f(u("ground"), o.ground);

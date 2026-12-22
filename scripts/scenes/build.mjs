@@ -219,8 +219,8 @@ const jobs = {
   leaves: () => clip("leaves"), worms: () => clip("worms"), sieve: () => clip("sieve"), bag: () => clip("bag"),
   good: () => still("good", src("x_good.png"), [900, 1300, 1800], { q: 46, ground: 9.8 / 16.8 }),
   bad: () => still("bad", src("x_bad.png"), [900, 1300, 1800], { q: 44 }),
-  turf: () => still("turf", src("x_turf.png"), [1200, 2400], { q: 46, ground: 2.1 / 4.4 }),
-  edge: () => still("edge", src("x_edge.png"), [1200, 2400], { q: 42 }),
+  turf: () => still("turf", src("x_turf.png"), [1200, 1600, 2400], { q: 46, ground: 2.1 / 4.4 }),
+  edge: () => still("edge", src("x_edge.png"), [1200, 1600, 2400], { q: 42 }),
   ...Object.fromEntries([1, 2, 4].map((g) => [`g${g}`, () => still(`grow-${g}`, src(`x_g${g}.png`), [280, 560], { q: 50, ground: 13.2 / 14 })])),
 };
 for (const [n, run] of Object.entries(jobs)) {

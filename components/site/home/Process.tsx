@@ -26,7 +26,16 @@ export function Process() {
   const list = useRef<HTMLOListElement>(null);
   const [step, setStep] = useState(0);
   const [furthest, setFurthest] = useState(0);
+  // ролики и остальные кадры нужны только тем, кто листает дальше первого экрана
+  const [moved, setMoved] = useState(false);
   const [video, setVideo] = useState(false);
+
+  useEffect(() => {
+    const wake = () => setMoved(true);
+    if (window.scrollY > 0) wake();
+    window.addEventListener("scroll", wake, { once: true, passive: true });
+    return () => window.removeEventListener("scroll", wake);
+  }, []);
 
   useEffect(() => {
     let gone = false;
@@ -59,8 +68,8 @@ export function Process() {
       <div ref={stage} className="process__stage" role="img" aria-label={p.sceneAlt} style={{ "--near": 0 } as CSSProperties}>
         {SHOTS.map((s, i) => (
           <div key={s.name} className="process__shot" data-on={i === step || undefined}>
-            <Scene name={`step-${s.name}`} phone={`step-${s.name}-m`} alt="" sizes="100vw" phoneSizes="60vw" />
-            <Clip name={s.name} loop={s.loop} on={i === step} load={i <= furthest + 1} />
+            {(moved || i === 0) && <Scene name={`step-${s.name}`} phone={`step-${s.name}-m`} alt="" sizes="100vw" phoneSizes="60vw" />}
+            <Clip name={s.name} loop={s.loop} on={i === step} load={moved && i <= furthest + 1} />
           </div>
         ))}
       </div>
